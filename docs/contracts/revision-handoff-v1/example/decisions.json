@@ -1,0 +1,50 @@
+{
+  "example_only": true,
+  "actor": "fictional-author",
+  "decisions": [
+    {
+      "id": "author-2",
+      "request_ids": [
+        "q1"
+      ],
+      "outcome": "accept",
+      "candidate_sha256": "d361fc52dd12b4b6be14e41b5819077823adf45aaaec1dd2ae02d1b7add035ce",
+      "reason": "The planned comparison remains limited to one lab. Keep the limit.",
+      "project_id": "lab-fiction",
+      "paper_id": "paper-1",
+      "round_id": "round-7",
+      "base_revision": "local:07",
+      "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+      "request_events": [
+        "req-1"
+      ],
+      "preview_id": "preview-1",
+      "finding_actions": [
+        {
+          "review_id": "review-1",
+          "candidate_id": "F1",
+          "action": "declined",
+          "reason": "The setting is a material limit."
+        }
+      ]
+    },
+    {
+      "id": "author-3",
+      "request_ids": [
+        "q2"
+      ],
+      "outcome": "no_change",
+      "reason": "The base already makes the planned status explicit.",
+      "project_id": "lab-fiction",
+      "paper_id": "paper-1",
+      "round_id": "round-7",
+      "base_revision": "local:07",
+      "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+      "request_events": [
+        "req-2"
+      ],
+      "preview_id": null,
+      "finding_actions": []
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+--- a/main.tex
++++ b/main.tex
+@@ -1,5 +1,5 @@
+ \documentclass{article}
+ \begin{document}
+ % writer-intent: comparison-1@1 | Describe the planned comparison in one lab.
+-In order to compare both methods, we plan to measure latency in one lab.
++We plan to compare both methods by measuring latency in one lab.
+ \end{document}

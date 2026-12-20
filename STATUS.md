@@ -1,9 +1,9 @@
 # RKA Writer Status
 
-- Phase: V0 — Revision state and deterministic checks (ADR 0009 proposed)
+- Phase: V0 — Revision state and deterministic checks (ADR 0009 accepted)
 - Product status: design; no supported authoring runtime
 - Decision owner: Chenglong Fu
-- Last reviewed: 2026-12-18 (V0 direction, no runtime qualification)
+- Last reviewed: 2026-12-20 (revision responsibilities and proposed interchange)
 - PI directives for V0: `jrn_01MAAH2BSX9FCYJGV4SK4E3130`, `jrn_01MAAH2G3ZEQ80G52M7EKW4CN0`, `jrn_01MAAH2JEYX2WG92PFKY1H8J61`, `jrn_01MAAH2ME0BJJW249HZC2GSDBS`
 - Governing RKA decision: `dec_01M1MZZXK74SNS0ZNMHE47QJPB`
 - Runtime boundary: `dec_01M1PKYTMA70XG0EVZPD7QSM2S`
@@ -19,7 +19,7 @@ foundational authority and generation boundaries while superseding the fixed
 UI and rules-only style commitments in ADR 0006/0007.
 
 The PI directed V0 to come first. [ADR 0009](docs/adr/0009-revision-first.md)
-is Proposed pending PI approval of the PR. It preserves sentence admission,
+was accepted by the PI. It preserves sentence admission,
 records every merge and split, and reserves separate remap decisions for
 changes of meaning. V0 keeps one line of style guidance. Paper Studio and
 RFC 0003 calibration are deferred.
@@ -30,7 +30,7 @@ subscription-included-only execution, paper-centered views and early learning.
 
 Provisional: exact layout, approval bundle size, paper-capsule representation,
 dependency granularity, storage, style onboarding, optional example contexts,
-host protocol and billing/isolation enforcement mechanisms. RFC 0001–0003 remain
+host protocol and billing/isolation enforcement mechanisms. RFC 0001–0004 remain
 Provisional. Approval of this documentation does not approve every technical
 choice or qualify an adapter.
 
@@ -56,7 +56,8 @@ interactions and remaining limits. Production and human-validation gates remain 
 | Item | Current evidence | Gate |
 |---|---|---|
 | PI direction and revision authorization | Recorded with verbatim attribution in RKA | Accepted direction |
-| V0 revision checks | PI direction recorded in proposed ADR 0009 | Tooling, private history back-test and one real use pending |
+| V0 revision checks | PI direction recorded in ADR 0009 | Tooling, private history back-test and one real use pending |
+| Cross-project revisions | PI assigned [responsibilities](docs/rfcs/0004-revision-handoff.md) in `dec_01MAAQ08TKJN65JH90GP6F18RB` | [Proposed schema and examples](docs/contracts/revision-handoff-v1/README.md), no live integration |
 | Repository rebaseline and preserved legacy | Existing Git history and compatibility tests | Available baseline |
 | W0 walkthrough | Script, case-intake template and local clickable mock exist | Not run with a researcher |
 | W0 prototype | English Console-aligned mock now includes question/scope and evidence-use decisions, terminology review, scoped profiles, and fixed-case review/repair; see verification record | Not a production runtime or W0 exit |

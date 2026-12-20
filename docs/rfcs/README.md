@@ -13,11 +13,13 @@ choices should also be captured as focused ADRs.
 | [0001](0001-authoring-ir-and-convergence-protocol.md) | Provisional | Authoring IR and convergence protocol |
 | [0002](0002-subscription-host-and-paper-studio.md) | Provisional | Subscription host and Paper Studio interaction |
 | [0003](0003-researcher-owned-style-profile.md) | Provisional | Researcher-owned term, prose, and tone profile |
+| [0004](0004-revision-handoff.md) | Provisional | Revision ownership and [shared file formats](../contracts/revision-handoff-v1/README.md) |
 
 [ADR 0008](../adr/0008-paper-centered-incremental-commitment.md) accepts the
 revised product principles, not the untested layout, schemas or host mechanism.
-The [W0 walkthrough](../evaluation/w0-walkthrough.md) and independent execution
-gates provide evidence for accepting a narrow implementation subset. Merging
+Under [ADR 0009](../adr/0009-revision-first.md), the first evidence
+comes from revision history and one real use. The [W0 walkthrough](../evaluation/w0-walkthrough.md)
+and host probes are paused. W1 retains its execution gates. Merging
 these proposals does not mark W0/W1 complete.
 
 ## Consolidated working design

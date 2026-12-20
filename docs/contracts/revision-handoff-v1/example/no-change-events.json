@@ -1,0 +1,85 @@
+[
+  {
+    "schema_version": "rka.revision-handoff/1",
+    "kind": "request",
+    "id": "req-2",
+    "producer": "proposal-desk",
+    "project_id": "lab-fiction",
+    "paper_id": "paper-1",
+    "round_id": "round-7",
+    "base_revision": "local:07",
+    "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+    "parents": [],
+    "payload": {
+      "request_id": "q2",
+      "owner": "author",
+      "topic": "comparison.status",
+      "category": "N",
+      "summary": "Make clear the experiment is planned.",
+      "sources": [
+        {
+          "channel": "comment",
+          "locator": "doc:07:comment-2"
+        }
+      ],
+      "event": "opened",
+      "reason": "Already stated on the base revision."
+    }
+  },
+  {
+    "schema_version": "rka.revision-handoff/1",
+    "kind": "disposition",
+    "id": "disp-2",
+    "producer": "rka-writer",
+    "project_id": "lab-fiction",
+    "paper_id": "paper-1",
+    "round_id": "round-7",
+    "base_revision": "local:07",
+    "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+    "parents": [
+      "req-2"
+    ],
+    "payload": {
+      "decision_record": {
+        "path": "decisions.json",
+        "sha256": "ca632e4bd12b700ff1b302bf1478e4654be772d62ce7c626223be09a7c32fb07"
+      },
+      "decision_id": "author-3",
+      "request_ids": [
+        "q2"
+      ],
+      "outcome": "no_change",
+      "reason": "The base already says we plan to measure latency.",
+      "finding_actions": []
+    }
+  },
+  {
+    "schema_version": "rka.revision-handoff/1",
+    "kind": "request",
+    "id": "req-3",
+    "producer": "proposal-desk",
+    "project_id": "lab-fiction",
+    "paper_id": "paper-1",
+    "round_id": "round-7",
+    "base_revision": "local:07",
+    "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+    "parents": [],
+    "payload": {
+      "request_id": "q2",
+      "owner": "author",
+      "topic": "comparison.status",
+      "category": "N",
+      "summary": "Make clear the experiment is planned.",
+      "sources": [
+        {
+          "channel": "comment",
+          "locator": "doc:07:comment-2"
+        }
+      ],
+      "event": "resolved",
+      "previous": "req-2",
+      "resolution_ref": "disp-2",
+      "reason": "The author retained the current wording."
+    }
+  }
+]

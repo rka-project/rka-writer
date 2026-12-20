@@ -1,0 +1,45 @@
+{
+  "example_only": true,
+  "style": "Use direct, prospective wording.",
+  "paragraph_id": "methods-1",
+  "purpose": "Explain the comparison to be run.",
+  "owner": "author",
+  "locked_spans": [],
+  "intents": [
+    {
+      "intent_id": "comparison-1",
+      "version": 1,
+      "decision_id": "meaning-1",
+      "text": "Compare both methods by measuring latency in one lab.",
+      "status": "approved",
+      "force": "planned",
+      "evidence_use_ids": [
+        "use-1"
+      ],
+      "term_lock_ids": [
+        "term-1"
+      ]
+    }
+  ],
+  "terms": {
+    "term-1": {
+      "label": "latency",
+      "variants": []
+    }
+  },
+  "evidence": {
+    "use-1": {
+      "source_id": "basis-1",
+      "locator": "F-1",
+      "scope": "One lab. No observed outcome."
+    }
+  },
+  "approvals": {
+    "meaning-1": {
+      "actor": "fictional-author",
+      "target": "comparison-1@1",
+      "authority": "meaning_only",
+      "locator": "F-1"
+    }
+  }
+}

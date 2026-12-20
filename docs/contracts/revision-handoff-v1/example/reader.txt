@@ -1,0 +1,1 @@
+We plan to compare both methods by measuring latency in one lab.

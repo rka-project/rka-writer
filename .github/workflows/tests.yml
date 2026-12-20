@@ -40,3 +40,4 @@ jobs:
           legacy/core-import-v1/rka_writer_staging.py
           legacy/core-import-v1/tests/test_staging_import.py
           tests/test_design_repository.py
+          tests/test_revision_handoff.py
