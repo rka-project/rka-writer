@@ -27,6 +27,7 @@ command for a version or diff, and an agent protocol. Keep Sentence Intents in
 adjacent source comments and style guidance to one line. V0 makes no model
 calls. Defer the Paper Studio UI and RFC 0003 calibration.
 
+The [offline pilot](docs/v0-quickstart.md) supports one annotated passage.
 Validate V0 against private revision history, then in one real use.
 
 ## W0 — Validate the workflow and execution boundary (paused)

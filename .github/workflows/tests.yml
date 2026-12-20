@@ -30,7 +30,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q
         env:
@@ -41,3 +43,4 @@ jobs:
           legacy/core-import-v1/tests/test_staging_import.py
           tests/test_design_repository.py
           tests/test_revision_handoff.py
+          rka_writer scripts/paired_walkthrough.py tests/test_v0*.py
