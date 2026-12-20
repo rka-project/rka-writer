@@ -5,7 +5,7 @@ converge from a research question to a coherent paper. Discussion stays centered
 on the paper; a versioned Authoring Graph preserves the meaning, evidence and
 decisions behind it. Agents realize one approved sentence intent at a time.
 
-> **Status: V0 revision checks proposed.** [ADR 0009](docs/adr/0009-revision-first.md)
+> **Status: V0 revision checks planned.** [ADR 0009](docs/adr/0009-revision-first.md)
 > puts revision checks ahead of the W1 authoring runtime. Paper Studio is
 > deferred. V0 tooling and a supported authoring runtime remain unimplemented.
 
@@ -137,6 +137,11 @@ literature-based term selection and style extraction remain unimplemented.
 
 ## Start here
 
+For an existing manuscript, start with the [system diagrams](docs/architecture/revision-handoff.md),
+[revision ownership](docs/rfcs/0004-revision-handoff.md)
+and the [proposed file exchange](docs/contracts/revision-handoff-v1/README.md).
+The examples are offline design fixtures. No runtime connects the tools yet.
+
 A disposable [W0 clickable prototype](prototypes/w0/README.md) now exercises
 the workflow with explicitly synthetic, supplied text. Run it locally without
 model or Core connections. The English, Console-aligned mock includes scope and
@@ -166,13 +171,14 @@ their storage remain separate from the paper. See the
 |---|---|
 | [Status](STATUS.md) | Current phase, accepted decisions, and immediate gate |
 | [Roadmap](ROADMAP.md) | V0, paused W0 work and W1–W5 exit criteria |
-| [ADR 0009](docs/adr/0009-revision-first.md) | Proposed V0 revision workflow and Sentence Intent remapping |
+| [ADR 0009](docs/adr/0009-revision-first.md) | V0 revision workflow and Sentence Intent remapping |
 | [Vision](docs/vision.md) | Product problem, user, goals, and non-goals |
 | [Principles](docs/principles.md) | Product invariants and researcher-control rules |
 | [Design refinement](docs/adr/0008-paper-centered-incremental-commitment.md) | Accepted principles versus implementation hypotheses |
 | [RFC 0001](docs/rfcs/0001-authoring-ir-and-convergence-protocol.md) | Proposed Authoring IR and convergence protocol |
 | [RFC 0002](docs/rfcs/0002-subscription-host-and-paper-studio.md) | Proposed subscription-host and Paper Studio interaction |
 | [RFC 0003](docs/rfcs/0003-researcher-owned-style-profile.md) | Proposed researcher-owned term, prose, and tone profile |
+| [RFC 0004](docs/rfcs/0004-revision-handoff.md) | Ownership and shared revision messages across Desk, Writer, Suite, Reviewer and Core |
 | [Architecture](docs/architecture/authoring-graph.md) | Current consolidated authoring-graph view |
 | [Framework synthesis](docs/design/writer-framework-synthesis.md) | Scientific, reader-path and expression decisions; minimum validation |
 | [Source observations](docs/research/2026-09-14-writing-workflow-observations.md) | Report evidence, corrected interpretation and unvalidated hypotheses |

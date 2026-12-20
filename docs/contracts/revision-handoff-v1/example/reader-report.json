@@ -1,0 +1,14 @@
+{
+  "example_only": true,
+  "run_id": "demo-review",
+  "snapshot_id": "sha256:2a9f6ea3933cc86c518e02c4e1f45df18f7681c65b2ea162538425bfef5e96a3",
+  "coverage": "Supplied example of a single reader observation. No model or human study.",
+  "observations": [
+    {
+      "candidate_id": "F1",
+      "block_id": "B0001",
+      "quote": "in one lab",
+      "question": "Does the one-lab limit need to stay?"
+    }
+  ]
+}

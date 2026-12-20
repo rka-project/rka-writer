@@ -1,6 +1,6 @@
 # Writer Design: RKA Record Index
 
-- Design reviewed: 2026-10-19; earlier September/October records preserved
+- Design reviewed: 2026-12-20, earlier records preserved
 - Local project: `rka_development` / `prj_01KKQM9JFG67GT5FGWTAHD9YE4`
 - Pinned RKA entry: `jrn_01M2GP92G7QG3BFJXW5F75TC1C`
 - Purpose: navigation and provenance, not an implementation or efficacy claim
@@ -14,6 +14,8 @@ evidence and historical context.
 
 | Record | RKA ID | How to use it |
 |---|---|---|
+| [Revision responsibilities](../rfcs/0004-revision-handoff.md) | `dec_01MAAQ08TKJN65JH90GP6F18RB` | PI-approved boundaries. The proposed file exchange still needs validation. |
+| [V0 direction](../adr/0009-revision-first.md) | `jrn_01MAAH2BSX9FCYJGV4SK4E3130`, `jrn_01MAAH2G3ZEQ80G52M7EKW4CN0`, `jrn_01MAAH2JEYX2WG92PFKY1H8J61`, `jrn_01MAAH2ME0BJJW249HZC2GSDBS` | Revision checks first, remap every merge and split, defer UI and calibration. ADR 0009 is Accepted. |
 | Research-question parent | `dec_01M071KCT1DKQHXGMPP906A0TH` | Connect Writer work to auditable claims and progressive drafting |
 | Ecosystem/Writer rebaseline | `dec_01M1MZZXK74SNS0ZNMHE47QJPB` | Foundational direction, read with subsequent refinements |
 | CONVERGENCE-2 | `dec_01M1PY125H61RR3GXB0KWV571W` | Validate before freezing; incremental exact commitment; separate structural, semantic and human checks |
@@ -29,6 +31,7 @@ that a specific adapter satisfies them.
 
 | Record | RKA ID | Standing |
 |---|---|---|
+| Cross-project design scope | `jrn_01MAAPZ8DD54P8KC9HG8DBGB23` | Design shared formats and update the participating repositories. |
 | Full original researcher design | `jrn_01M1MYZW6QQ6YS5YAZ3VS5J476` | Verbatim source preserved, not overwritten by this synthesis |
 | Earlier refinement authorization | `jrn_01M1PXZQWR64QY0C1Z0MKJB5HS` | Historical authorization behind accepted refinements |
 | September 14 design/document scope | `jrn_01M2GMBXSFMASNFEYK9F1H866B` | Historical scope for the design-only consolidation; publication separately authorized afterward |
@@ -45,6 +48,7 @@ new proposed protocol.
 
 | Artifact | RKA record | Evidence status |
 |---|---|---|
+| [Revision handoff v1](../contracts/revision-handoff-v1/README.md) and [system diagrams](../architecture/revision-handoff.md) | `jrn_01MAAQSDRMGE730KJY0Z8W4X42` | Proposed exchange, offline examples and limitations. See the separate PI ownership decision above. |
 | [Source observations and correction](2026-09-14-writing-workflow-observations.md) | `jrn_01M2GP2CP718AGP79TYFBXDFWQ` | Source-checked observations; implications labeled separately |
 | [Framework synthesis](../design/writer-framework-synthesis.md) | `jrn_01M2GP3VTJ9P116Y07GK7215SN` | Proposed refinements and six unvalidated hypotheses |
 | [Language/revision protocol](../design/language-and-revision-protocol.md) and [paired cases](../evaluation/w0-language-and-convergence-cases.md) | `jrn_01M2GP585ZC3KXBEXPM8R2TJ5B` | Proposed logical contracts and unexecuted tests |

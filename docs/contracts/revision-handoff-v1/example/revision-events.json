@@ -1,0 +1,210 @@
+[
+  {
+    "schema_version": "rka.revision-handoff/1",
+    "kind": "request",
+    "id": "req-1",
+    "producer": "proposal-desk",
+    "project_id": "lab-fiction",
+    "paper_id": "paper-1",
+    "round_id": "round-7",
+    "base_revision": "local:07",
+    "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+    "parents": [],
+    "payload": {
+      "request_id": "q1",
+      "owner": "editor",
+      "topic": "comparison.length",
+      "category": "A",
+      "summary": "Shorten the description of the planned comparison.",
+      "sources": [
+        {
+          "channel": "meeting",
+          "locator": "meeting-demo:t000005#1"
+        },
+        {
+          "channel": "mail",
+          "locator": "thread-demo:msg2#1"
+        }
+      ],
+      "event": "opened",
+      "reason": "Both requests concern the same sentence and scope."
+    }
+  },
+  {
+    "schema_version": "rka.revision-handoff/1",
+    "kind": "admission",
+    "id": "admit-1",
+    "producer": "rka-writer",
+    "project_id": "lab-fiction",
+    "paper_id": "paper-1",
+    "round_id": "round-7",
+    "base_revision": "local:07",
+    "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+    "parents": [
+      "req-1"
+    ],
+    "payload": {
+      "record": {
+        "path": "packet/record.json",
+        "sha256": "6e381a3db59ba97cd2c71194eefd53226da142b5f8ee78b444e49d78004aac95"
+      },
+      "bindings": [
+        {
+          "intent": {
+            "intent_id": "comparison-1",
+            "version": 1
+          },
+          "decision_id": "meaning-1",
+          "paragraph_id": "methods-1",
+          "target": "main.tex",
+          "original_sha256": "bf5c22d842bda771221b37beeaf0a9d6633c50f1325f9521b57c29c678ce68e4",
+          "term_lock_ids": [
+            "term-1"
+          ],
+          "evidence_use_ids": [
+            "use-1"
+          ],
+          "editable_start": 0,
+          "editable_end": 72
+        }
+      ],
+      "core_bindings": [],
+      "remaps": []
+    }
+  },
+  {
+    "schema_version": "rka.revision-handoff/1",
+    "kind": "preview",
+    "id": "preview-1",
+    "producer": "fu-research-suite",
+    "project_id": "lab-fiction",
+    "paper_id": "paper-1",
+    "round_id": "round-7",
+    "base_revision": "local:07",
+    "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+    "parents": [
+      "admit-1"
+    ],
+    "payload": {
+      "plan": {
+        "path": "revision.json",
+        "sha256": "847d654a3e7c17570c60a2c54b89273e3c4bf64b67384f799b4dcb9ad4c3361b"
+      },
+      "candidate_manifest": {
+        "path": "candidate-manifest.json",
+        "sha256": "d361fc52dd12b4b6be14e41b5819077823adf45aaaec1dd2ae02d1b7add035ce"
+      },
+      "diff": {
+        "path": "changes.diff",
+        "sha256": "cf0d206a34191efd4c3d846461523b64494aceb251b5393bddceef42c13334a7"
+      },
+      "raw_checks": {
+        "path": "raw-checks.json",
+        "sha256": "4b42f9b7d46e259452c4af1b9ed5daf9b3ef313b9e9b6d58e741cc0ab5445a85"
+      },
+      "edits": [
+        {
+          "target": "main.tex",
+          "edit_index": 0,
+          "intents": [
+            {
+              "intent_id": "comparison-1",
+              "version": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "schema_version": "rka.revision-handoff/1",
+    "kind": "review",
+    "id": "review-1",
+    "producer": "review-academic-writing",
+    "project_id": "lab-fiction",
+    "paper_id": "paper-1",
+    "round_id": "round-7",
+    "base_revision": "local:07",
+    "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+    "parents": [
+      "preview-1"
+    ],
+    "payload": {
+      "candidate_sha256": "d361fc52dd12b4b6be14e41b5819077823adf45aaaec1dd2ae02d1b7add035ce",
+      "snapshot_id": "sha256:2a9f6ea3933cc86c518e02c4e1f45df18f7681c65b2ea162538425bfef5e96a3",
+      "snapshot_sha256": "2a9f6ea3933cc86c518e02c4e1f45df18f7681c65b2ea162538425bfef5e96a3",
+      "run_id": "demo-review",
+      "report": {
+        "path": "reader-report.json",
+        "sha256": "ef90cc9ada34799986b8fa9a0bb95f1f393fd73348cecfe2a5c23bee02864b0b"
+      },
+      "coverage": "Reader question only. No fidelity audit.",
+      "findings": [
+        {
+          "candidate_id": "F1",
+          "block_id": "B0001",
+          "quote": "in one lab"
+        }
+      ],
+      "verdict": "not_assessed",
+      "stop": "undetermined"
+    }
+  },
+  {
+    "schema_version": "rka.revision-handoff/1",
+    "kind": "disposition",
+    "id": "disp-1",
+    "producer": "rka-writer",
+    "project_id": "lab-fiction",
+    "paper_id": "paper-1",
+    "round_id": "round-7",
+    "base_revision": "local:07",
+    "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+    "parents": [
+      "preview-1",
+      "review-1"
+    ],
+    "payload": {
+      "decision_id": "author-2",
+      "decision_record": {
+        "path": "decisions.json",
+        "sha256": "ca632e4bd12b700ff1b302bf1478e4654be772d62ce7c626223be09a7c32fb07"
+      },
+      "request_ids": [
+        "q1"
+      ],
+      "candidate_sha256": "d361fc52dd12b4b6be14e41b5819077823adf45aaaec1dd2ae02d1b7add035ce",
+      "outcome": "accept",
+      "reason": "The author verified the planned status and the one-lab limit.",
+      "finding_actions": [
+        {
+          "review_id": "review-1",
+          "candidate_id": "F1",
+          "action": "declined",
+          "reason": "The setting is a material limit."
+        }
+      ]
+    }
+  },
+  {
+    "schema_version": "rka.revision-handoff/1",
+    "kind": "delivery",
+    "id": "delivery-1",
+    "producer": "proposal-desk",
+    "project_id": "lab-fiction",
+    "paper_id": "paper-1",
+    "round_id": "round-7",
+    "base_revision": "local:07",
+    "manifest_sha256": "b660f38cbda170d0560f782637f51ea71fbb61dd2aef75cade7e9e73e6e3117d",
+    "parents": [
+      "disp-1"
+    ],
+    "payload": {
+      "action": "document",
+      "state": "pending",
+      "delivery_id": "send-1",
+      "target_id": "shared-draft",
+      "content_sha256": "d361fc52dd12b4b6be14e41b5819077823adf45aaaec1dd2ae02d1b7add035ce"
+    }
+  }
+]

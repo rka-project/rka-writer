@@ -1,6 +1,6 @@
 # ADR 0009: Check manuscript revisions before building the authoring runtime
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-18
 - Decision owner: Chenglong Fu
 - PI authorization: rulings of 2026-12-18, RKA directives `jrn_01MAAH2BSX9FCYJGV4SK4E3130`, `jrn_01MAAH2G3ZEQ80G52M7EKW4CN0`, `jrn_01MAAH2JEYX2WG92PFKY1H8J61`, `jrn_01MAAH2ME0BJJW249HZC2GSDBS`

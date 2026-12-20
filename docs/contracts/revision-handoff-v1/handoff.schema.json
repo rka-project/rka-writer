@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RKA revision handoff v1 (provisional)",
+  "description": "One local event. Shape checks neither authenticate the producer nor authorize any action. See README.md for cross-record checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "producer",
+    "project_id",
+    "paper_id",
+    "round_id",
+    "base_revision",
+    "manifest_sha256",
+    "parents",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {"const": "rka.revision-handoff/1"},
+    "id": {"$ref": "#/$defs/id"},
+    "kind": {"enum": ["request", "admission", "preview", "review", "disposition", "delivery"]},
+    "producer": {"enum": ["proposal-desk", "rka-writer", "fu-research-suite", "review-academic-writing"]},
+    "project_id": {"$ref": "#/$defs/id"},
+    "core_project_id": {"$ref": "#/$defs/id"},
+    "paper_id": {"$ref": "#/$defs/id"},
+    "round_id": {"$ref": "#/$defs/id"},
+    "base_revision": {"type": "string", "pattern": "\\S"},
+    "manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "parents": {"type": "array", "minItems": 0, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "payload": {"type": "object"}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "kind": {"const": "request"},
+        "producer": {"const": "proposal-desk"},
+        "parents": {"maxItems": 0},
+        "payload": {"$ref": "#/$defs/request"}
+      }
+    },
+    {
+      "properties": {
+        "kind": {"const": "admission"},
+        "producer": {"const": "rka-writer"},
+        "parents": {"minItems": 1},
+        "payload": {"$ref": "#/$defs/admission"}
+      }
+    },
+    {
+      "properties": {
+        "kind": {"const": "preview"},
+        "producer": {"const": "fu-research-suite"},
+        "parents": {"minItems": 1, "maxItems": 1},
+        "payload": {"$ref": "#/$defs/preview"}
+      }
+    },
+    {
+      "properties": {
+        "kind": {"const": "review"},
+        "producer": {"const": "review-academic-writing"},
+        "parents": {"minItems": 1, "maxItems": 1},
+        "payload": {"$ref": "#/$defs/review"}
+      }
+    },
+    {
+      "properties": {
+        "kind": {"const": "disposition"},
+        "producer": {"const": "rka-writer"},
+        "parents": {"minItems": 1},
+        "payload": {"$ref": "#/$defs/disposition"}
+      }
+    },
+    {
+      "properties": {
+        "kind": {"const": "delivery"},
+        "producer": {"const": "proposal-desk"},
+        "parents": {"minItems": 1, "maxItems": 1},
+        "payload": {"$ref": "#/$defs/delivery"}
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": ["kind", "payload"],
+        "properties": {
+          "kind": {"const": "admission"},
+          "payload": {"required": ["core_bindings"], "properties": {"core_bindings": {"minItems": 1}}}
+        }
+      },
+      "then": {"required": ["core_project_id"]}
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "path": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\\\:\\u0000-\\u001f]+(?:/[^/\\\\:\\u0000-\\u001f]+)*$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {"path": {"$ref": "#/$defs/path"}, "sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "manifest": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/path"},
+      "additionalProperties": {"$ref": "#/$defs/sha256"}
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel", "locator"],
+      "properties": {
+        "channel": {"enum": ["meeting", "mail", "comment", "local", "author"]},
+        "locator": {"type": "string", "pattern": "\\S"}
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "topic", "owner", "category", "summary", "sources", "event", "reason"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/id"},
+        "topic": {"$ref": "#/$defs/id"},
+        "owner": {"type": "string", "pattern": "\\S"},
+        "category": {"enum": ["A", "B", "C", "D", "N"]},
+        "summary": {"type": "string", "pattern": "\\S"},
+        "sources": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/source"}},
+        "event": {"enum": ["opened", "clarified", "resolved", "reopened"]},
+        "previous": {"$ref": "#/$defs/id"},
+        "reason": {"type": "string", "pattern": "\\S"},
+        "resolution_ref": {"$ref": "#/$defs/id"}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["event"], "properties": {"event": {"const": "opened"}}},
+          "then": {"not": {"required": ["previous"]}},
+          "else": {"required": ["previous"]}
+        },
+        {
+          "if": {"required": ["event"], "properties": {"event": {"const": "resolved"}}},
+          "then": {"required": ["resolution_ref"]},
+          "else": {"not": {"required": ["resolution_ref"]}}
+        }
+      ]
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intent_id", "version"],
+      "properties": {"intent_id": {"$ref": "#/$defs/id"}, "version": {"type": "integer", "minimum": 1}}
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intent",
+        "decision_id",
+        "paragraph_id",
+        "target",
+        "original_sha256",
+        "term_lock_ids",
+        "evidence_use_ids",
+        "editable_start",
+        "editable_end"
+      ],
+      "properties": {
+        "intent": {"$ref": "#/$defs/intent"},
+        "decision_id": {"$ref": "#/$defs/id"},
+        "paragraph_id": {"$ref": "#/$defs/id"},
+        "target": {"$ref": "#/$defs/path"},
+        "original_sha256": {"$ref": "#/$defs/sha256"},
+        "term_lock_ids": {"type": "array", "minItems": 0, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "evidence_use_ids": {"type": "array", "minItems": 0, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "editable_start": {"type": "integer", "minimum": 0},
+        "editable_end": {"type": "integer", "minimum": 1}
+      }
+    },
+    "core": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity_id", "locator", "snapshot_sha256"],
+      "properties": {
+        "entity_id": {"$ref": "#/$defs/id"},
+        "locator": {"type": "string", "pattern": "\\S"},
+        "snapshot_sha256": {"$ref": "#/$defs/sha256"},
+        "scope_revision": {"type": "integer", "minimum": 1}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["entity_id"], "properties": {"entity_id": {"pattern": "^clm_"}}},
+          "then": {"required": ["scope_revision"]},
+          "else": {"not": {"required": ["scope_revision"]}}
+        }
+      ]
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record", "bindings", "core_bindings", "remaps"],
+      "properties": {
+        "record": {"$ref": "#/$defs/file"},
+        "bindings": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/binding"}},
+        "core_bindings": {"type": "array", "minItems": 0, "uniqueItems": true, "items": {"$ref": "#/$defs/core"}},
+        "remaps": {"type": "array", "minItems": 0, "uniqueItems": true, "items": {"$ref": "#/$defs/remap"}}
+      }
+    },
+    "remap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation", "retired", "retained_as", "meaning"],
+      "properties": {
+        "operation": {"enum": ["merged-from", "split-from"]},
+        "retired": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/intent"}},
+        "retained_as": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/intent"}},
+        "meaning": {"enum": ["asserted_preserved", "changed", "undetermined"]},
+        "decision_id": {"$ref": "#/$defs/id"}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["operation"], "properties": {"operation": {"const": "merged-from"}}},
+          "then": {"properties": {"retired": {"minItems": 2}, "retained_as": {"maxItems": 1}}},
+          "else": {"properties": {"retired": {"maxItems": 1}, "retained_as": {"minItems": 2}}}
+        },
+        {
+          "if": {"required": ["meaning"], "properties": {"meaning": {"const": "changed"}}},
+          "then": {"required": ["decision_id"]}
+        }
+      ]
+    },
+    "edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "edit_index", "intents"],
+      "properties": {
+        "target": {"$ref": "#/$defs/path"},
+        "edit_index": {"type": "integer", "minimum": 0},
+        "intents": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/intent"}}
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan", "candidate_manifest", "diff", "raw_checks", "edits"],
+      "properties": {
+        "plan": {"$ref": "#/$defs/file"},
+        "candidate_manifest": {"$ref": "#/$defs/file"},
+        "diff": {"$ref": "#/$defs/file"},
+        "raw_checks": {"$ref": "#/$defs/file"},
+        "edits": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/edit"}}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_id", "block_id", "quote"],
+      "properties": {
+        "candidate_id": {"$ref": "#/$defs/id"},
+        "block_id": {"$ref": "#/$defs/id"},
+        "quote": {"type": "string", "pattern": "\\S"}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_sha256",
+        "snapshot_id",
+        "snapshot_sha256",
+        "run_id",
+        "report",
+        "coverage",
+        "findings",
+        "verdict",
+        "stop"
+      ],
+      "properties": {
+        "candidate_sha256": {"$ref": "#/$defs/sha256"},
+        "snapshot_id": {"$ref": "#/$defs/id"},
+        "snapshot_sha256": {"$ref": "#/$defs/sha256"},
+        "run_id": {"$ref": "#/$defs/id"},
+        "report": {"$ref": "#/$defs/file"},
+        "coverage": {"type": "string", "pattern": "\\S"},
+        "findings": {"type": "array", "minItems": 0, "uniqueItems": true, "items": {"$ref": "#/$defs/finding"}},
+        "verdict": {"enum": ["preserved", "changed", "undetermined", "not_assessed"]},
+        "stop": {"enum": ["stop", "continue", "undetermined"]}
+      }
+    },
+    "finding_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review_id", "candidate_id", "action", "reason"],
+      "properties": {
+        "review_id": {"$ref": "#/$defs/id"},
+        "candidate_id": {"$ref": "#/$defs/id"},
+        "action": {"enum": ["addressed", "declined", "deferred", "reopened"]},
+        "reason": {"type": "string", "pattern": "\\S"}
+      }
+    },
+    "disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "decision_id", "reason", "request_ids", "decision_record", "finding_actions"],
+      "properties": {
+        "outcome": {"enum": ["accept", "reject", "defer", "no_change", "reopen"]},
+        "decision_id": {"$ref": "#/$defs/id"},
+        "reason": {"type": "string", "pattern": "\\S"},
+        "request_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "candidate_sha256": {"$ref": "#/$defs/sha256"},
+        "decision_record": {"$ref": "#/$defs/file"},
+        "finding_actions": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/finding_action"}}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["outcome"], "properties": {"outcome": {"const": "accept"}}},
+          "then": {"required": ["candidate_sha256"]}
+        }
+      ]
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "state", "delivery_id", "target_id", "content_sha256"],
+      "properties": {
+        "action": {"enum": ["document", "reply"]},
+        "state": {"enum": ["pending", "verified", "failed", "unknown"]},
+        "authorization_ref": {"$ref": "#/$defs/id"},
+        "receipt": {"$ref": "#/$defs/file"},
+        "observed_revision": {"type": "string", "pattern": "\\S"},
+        "delivery_id": {"$ref": "#/$defs/id"},
+        "target_id": {"$ref": "#/$defs/id"},
+        "content_sha256": {"$ref": "#/$defs/sha256"},
+        "previous": {"$ref": "#/$defs/id"}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["state"], "properties": {"state": {"const": "verified"}}},
+          "then": {"required": ["receipt", "observed_revision", "authorization_ref"]}
+        },
+        {
+          "if": {"required": ["state"], "properties": {"state": {"enum": ["unknown", "failed"]}}},
+          "then": {"required": ["authorization_ref"]}
+        },
+        {
+          "if": {"properties": {"state": {"const": "pending"}}},
+          "then": {
+            "not": {
+              "anyOf": [
+                {"required": ["previous"]},
+                {"required": ["receipt"]},
+                {"required": ["observed_revision"]}
+              ]
+            }
+          },
+          "else": {"required": ["previous"]}
+        }
+      ]
+    }
+  }
+}

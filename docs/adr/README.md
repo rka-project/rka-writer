@@ -14,11 +14,11 @@ superseded. Accepted records are not silently rewritten when direction changes.
 | [0006](0006-semantic-zoom-paper-studio.md) | Superseded | Initial fixed-panel Paper Studio; replaced by 0008 |
 | [0007](0007-researcher-owned-style-profile.md) | Superseded | Initial rules-only Style Profile; replaced by 0008 |
 | [0008](0008-paper-centered-incremental-commitment.md) | Accepted | Paper-centered incremental commitments and validation before freeze |
-| [0009](0009-revision-first.md) | Proposed | Check manuscript revisions in V0 before W1 and record every intent remap |
+| [0009](0009-revision-first.md) | Accepted | Check manuscript revisions in V0 before W1 and record every intent remap |
 
 ADR 0008 refines 0002, 0003 and 0005 without removing their authority,
-sentence-generation or subscription-included-only boundaries. Proposed ADR 0009
+sentence-generation or subscription-included-only boundaries. ADR 0009
 refines the remap procedure under 0003 and the validation order under 0008.
-It leaves both accepted decisions in place. Historical bodies
+Both earlier decisions remain accepted. Historical bodies
 are preserved; follow the refinement/supersession links for the current rule.
 Accepted principles do not make the three technical RFCs validated or frozen.

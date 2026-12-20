@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "sources": {
+    "basis-1": {
+      "path": "basis.md",
+      "sha256": "ae47f3ce2266459dd0f2e0e0d0067377f62068f511363edfd40895e6949a4af7",
+      "locator": "F-1"
+    }
+  },
+  "targets": [
+    {
+      "path": "main.tex",
+      "base_sha256": "5ffb0f94f2be1b21e540b1c9813636728e173bdb925ec02b7db204f5b95efb91",
+      "edits": [
+        {
+          "old": "In order to compare both methods, we plan to measure latency in one lab.",
+          "new": "We plan to compare both methods by measuring latency in one lab.",
+          "source_ids": [
+            "basis-1"
+          ]
+        }
+      ]
+    }
+  ]
+}

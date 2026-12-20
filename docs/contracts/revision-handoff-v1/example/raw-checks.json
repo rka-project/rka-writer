@@ -1,0 +1,25 @@
+{
+  "tool": "verify_prose_fidelity.py diff",
+  "run_status": "completed",
+  "coverage": "Raw text lint only. Intent comments and semantic equivalence are outside coverage.",
+  "results": [
+    {
+      "findings": [],
+      "summary": {
+        "mode": "diff",
+        "total": 0,
+        "by_severity": {
+          "CRITICAL": 0,
+          "MAJOR": 0,
+          "MINOR": 0,
+          "INFO": 0
+        },
+        "by_check": {},
+        "before": "packet/main.tex",
+        "after": "candidate/main.tex",
+        "term_locks": null,
+        "revision_plan": null
+      }
+    }
+  ]
+}
