@@ -1,9 +1,10 @@
 # RKA Writer Status
 
-- Phase: W0 — Workflow and feasibility learning
+- Phase: V0 — Revision state and deterministic checks (ADR 0009 proposed)
 - Product status: design; no supported authoring runtime
 - Decision owner: Chenglong Fu
-- Last reviewed: 2026-10-19 (review-practice UI and design review; no runtime qualification)
+- Last reviewed: 2026-12-18 (V0 direction, no runtime qualification)
+- PI directives for V0: `jrn_01MAAH2BSX9FCYJGV4SK4E3130`, `jrn_01MAAH2G3ZEQ80G52M7EKW4CN0`, `jrn_01MAAH2JEYX2WG92PFKY1H8J61`, `jrn_01MAAH2ME0BJJW249HZC2GSDBS`
 - Governing RKA decision: `dec_01M1MZZXK74SNS0ZNMHE47QJPB`
 - Runtime boundary: `dec_01M1PKYTMA70XG0EVZPD7QSM2S`
 - Current UI direction: `dec_01M1PY0THCZN1V9Y3VEF9W02M7` (supersedes UI-1)
@@ -16,6 +17,12 @@
 [ADR 0008](docs/adr/0008-paper-centered-incremental-commitment.md) preserves the
 foundational authority and generation boundaries while superseding the fixed
 UI and rules-only style commitments in ADR 0006/0007.
+
+The PI directed V0 to come first. [ADR 0009](docs/adr/0009-revision-first.md)
+is Proposed pending PI approval of the PR. It preserves sentence admission,
+records every merge and split, and reserves separate remap decisions for
+changes of meaning. V0 keeps one line of style guidance. Paper Studio and
+RFC 0003 calibration are deferred.
 
 Accepted: researcher-owned meaning, Core/Writer separation, explicit approvals,
 sentence-level agent generation, exact historical lineage, no silent rewrite,
@@ -49,6 +56,7 @@ interactions and remaining limits. Production and human-validation gates remain 
 | Item | Current evidence | Gate |
 |---|---|---|
 | PI direction and revision authorization | Recorded with verbatim attribution in RKA | Accepted direction |
+| V0 revision checks | PI direction recorded in proposed ADR 0009 | Tooling, private history back-test and one real use pending |
 | Repository rebaseline and preserved legacy | Existing Git history and compatibility tests | Available baseline |
 | W0 walkthrough | Script, case-intake template and local clickable mock exist | Not run with a researcher |
 | W0 prototype | English Console-aligned mock now includes question/scope and evidence-use decisions, terminology review, scoped profiles, and fixed-case review/repair; see verification record | Not a production runtime or W0 exit |
@@ -61,6 +69,10 @@ interactions and remaining limits. Production and human-validation gates remain 
 | Structural repository checks | Testable links/ADR lifecycle/legacy integrity | Not semantic or usability evidence |
 
 ## Next bounded work
+
+Build and validate V0 first.
+
+### Paused W0 walkthrough and host probes
 
 1. Try the [local clickable prototype](prototypes/w0/README.md), select a real
    case using the [intake](docs/evaluation/w0-case-intake.md), then run the

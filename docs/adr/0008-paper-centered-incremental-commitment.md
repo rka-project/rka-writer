@@ -1,6 +1,7 @@
 # ADR 0008: Validate paper-centered incremental commitment before freezing implementation
 
 - Status: Accepted
+- Refined by: [ADR 0009](0009-revision-first.md)
 - Date: 2026-09-04
 - Decision owner: Chenglong Fu
 - RKA decision: `dec_01M1PY125H61RR3GXB0KWV571W`
