@@ -4,6 +4,11 @@
 The researcher approved the division of work. These files describe an interface
 for evaluation. No installed client is assumed to enforce it.
 
+The [V0 pilot](../../v0-quickstart.md) exercises a local subset with Desk 0.2.
+It pins the schema, uses a single managed passage and stores candidate files
+under `preview/candidate/`. The original illustrative events below predate
+the pilot's stricter author and review receipts. Do not import them as grants.
+
 Writer maintains the [only exchange schema](handoff.schema.json) for
 `rka.revision-handoff/1`. Consumers pin a reviewed Writer revision and the
 schema digest. Keep native formats with their maintainers. Validate a single

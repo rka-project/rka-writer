@@ -5,6 +5,8 @@ ADRs before changing this repository.
 
 - Start with V0 revision state and rules for existing manuscripts. Preserve
   researcher control of the Authoring Graph. The old Writer skill stays frozen.
+- Use the [offline workflow](docs/v0-quickstart.md) and the paper's current
+  protocol. Never treat a simulated decision as permission for a real paper.
 - Follow [ADR 0009](docs/adr/0009-revision-first.md) for V0 and intent remaps.
   V0 uses a per-paper workspace, a record, a deterministic check and an agent
   protocol. It makes no model calls and needs no UI. Pause the W0 synthetic

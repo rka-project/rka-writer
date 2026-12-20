@@ -1,7 +1,7 @@
 # RKA Writer Status
 
 - Phase: V0 — Revision state and deterministic checks (ADR 0009 accepted)
-- Product status: design; no supported authoring runtime
+- Product status: [V0 offline pilot](docs/v0-quickstart.md), no W1 authoring runtime
 - Decision owner: Chenglong Fu
 - Last reviewed: 2026-12-20 (revision responsibilities and proposed interchange)
 - PI directives for V0: `jrn_01MAAH2BSX9FCYJGV4SK4E3130`, `jrn_01MAAH2G3ZEQ80G52M7EKW4CN0`, `jrn_01MAAH2JEYX2WG92PFKY1H8J61`, `jrn_01MAAH2ME0BJJW249HZC2GSDBS`
@@ -56,8 +56,8 @@ interactions and remaining limits. Production and human-validation gates remain 
 | Item | Current evidence | Gate |
 |---|---|---|
 | PI direction and revision authorization | Recorded with verbatim attribution in RKA | Accepted direction |
-| V0 revision checks | PI direction recorded in ADR 0009 | Tooling, private history back-test and one real use pending |
-| Cross-project revisions | PI assigned [responsibilities](docs/rfcs/0004-revision-handoff.md) in `dec_01MAAQ08TKJN65JH90GP6F18RB` | [Proposed schema and examples](docs/contracts/revision-handoff-v1/README.md), no live integration |
+| V0 revision checks | Single-file checker, bounded record and local ledger. [Offline observations](docs/v0-quickstart.md#what-has-been-checked) include a partial historical replay. | Full history evaluation and prospective author use remain open |
+| Cross-project revisions | PI assigned [responsibilities](docs/rfcs/0004-revision-handoff.md) in `dec_01MAAQ08TKJN65JH90GP6F18RB` | [Proposed exchange](docs/contracts/revision-handoff-v1/README.md) exercised with Desk 0.2, Suite and Reviewer offline. No model or remote writes |
 | Repository rebaseline and preserved legacy | Existing Git history and compatibility tests | Available baseline |
 | W0 walkthrough | Script, case-intake template and local clickable mock exist | Not run with a researcher |
 | W0 prototype | English Console-aligned mock now includes question/scope and evidence-use decisions, terminology review, scoped profiles, and fixed-case review/repair; see verification record | Not a production runtime or W0 exit |
@@ -71,7 +71,8 @@ interactions and remaining limits. Production and human-validation gates remain 
 
 ## Next bounded work
 
-Build and validate V0 first.
+Use the [V0 pilot](docs/v0-quickstart.md) on one consented passage. Record
+author effort, missed changes and false alarms separately from offline tests.
 
 ### Paused W0 walkthrough and host probes
 

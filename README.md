@@ -5,9 +5,9 @@ converge from a research question to a coherent paper. Discussion stays centered
 on the paper; a versioned Authoring Graph preserves the meaning, evidence and
 decisions behind it. Agents realize one approved sentence intent at a time.
 
-> **Status: V0 revision checks planned.** [ADR 0009](docs/adr/0009-revision-first.md)
-> puts revision checks ahead of the W1 authoring runtime. Paper Studio is
-> deferred. V0 tooling and a supported authoring runtime remain unimplemented.
+> **Status: V0 offline pilot.** [Run the joint walkthrough](docs/v0-quickstart.md)
+> with Proposal Desk 0.2. Check an annotated passage, preview local edits
+> and record an author decision. Paper Studio and the W1 runtime remain deferred.
 
 ## Product boundary
 
@@ -140,7 +140,8 @@ literature-based term selection and style extraction remain unimplemented.
 For an existing manuscript, start with the [system diagrams](docs/architecture/revision-handoff.md),
 [revision ownership](docs/rfcs/0004-revision-handoff.md)
 and the [proposed file exchange](docs/contracts/revision-handoff-v1/README.md).
-The examples are offline design fixtures. No runtime connects the tools yet.
+The [offline CLI](docs/v0-quickstart.md) connects the local tools for a
+single managed passage. The broader handoff format remains provisional.
 
 A disposable [W0 clickable prototype](prototypes/w0/README.md) now exercises
 the workflow with explicitly synthetic, supplied text. Run it locally without
