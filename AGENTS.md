@@ -3,12 +3,12 @@
 Read `README.md`, `STATUS.md`, `ROADMAP.md`, the active RFC, and all accepted
 ADRs before changing this repository.
 
-- The active product is a researcher-controlled Authoring Graph and convergence
-  workbench. It is not the frozen prose-first Writer skill.
-- W0 validates workflow and feasibility before production contracts freeze.
-  Follow ADR 0008. Design fixtures and disposable, explicitly scoped probes
-  may answer named questions; no production authoring runtime or UI is
-  authorized by a documentation merge. W1 implementation needs its own gate.
+- Start with V0 revision state and rules for existing manuscripts. Preserve
+  researcher control of the Authoring Graph. The old Writer skill stays frozen.
+- Follow [ADR 0009](docs/adr/0009-revision-first.md) for V0 and intent remaps.
+  V0 uses a per-paper workspace, a record, a deterministic check and an agent
+  protocol. It makes no model calls and needs no UI. Pause the W0 synthetic
+  walkthrough and host probes. W1 still needs its own authorization and gates.
 - Do not restore plugin distributions or Reviewer skills to the active root.
 - Treat `legacy/core-import-v1/` as compatibility infrastructure, not as the
   future architecture.

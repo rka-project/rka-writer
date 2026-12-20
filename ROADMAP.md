@@ -6,24 +6,37 @@ more documentation proves the product works.
 
 ```mermaid
 flowchart LR
-    W0["W0<br/>workflow and feasibility learning"] --> W1["W1<br/>one paragraph in a paper"]
+    V0["V0<br/>check manuscript revisions"] --> W1["W1<br/>one paragraph in a paper"]
+    W0["W0 paused<br/>synthetic walkthrough and host probes"] -.-> W1
     W1 --> W2["W2<br/>repeatable convergence"]
     W2 --> W3["W3<br/>document integration"]
     W3 --> W4["W4<br/>richer quality and review"]
     W4 --> W5["W5<br/>comparative evaluation"]
     H["Researcher walkthroughs and reader checks"] -.-> W0
+    H -.-> V0
     H -.-> W1
     H -.-> W2
     H -.-> W3
 ```
 
-## W0 — Validate the workflow and execution boundary
+## V0 — Check manuscript revisions
+
+Start with [ADR 0009](docs/adr/0009-revision-first.md). Deliver a per-paper
+workspace, a record of what edits must preserve, a deterministic `check`
+command for a version or diff, and an agent protocol. Keep Sentence Intents in
+adjacent source comments and style guidance to one line. V0 makes no model
+calls. Defer the Paper Studio UI and RFC 0003 calibration.
+
+Validate V0 against private revision history, then in one real use.
+
+## W0 — Validate the workflow and execution boundary (paused)
 
 Keep the accepted authority, sentence-admission, no-silent-rewrite and
 subscription-included-only principles. Do not freeze all artifact schemas,
 panel positions or style rules yet.
 
-Run two bounded investigations:
+The synthetic walkthrough and host feasibility probes are paused. Neither
+blocks V0. Both investigations remain on the roadmap.
 
 - **Author workflow:** use a real-project-derived sanitized paper scaffold and
   the [walkthrough](docs/evaluation/w0-walkthrough.md) to test a meaningful

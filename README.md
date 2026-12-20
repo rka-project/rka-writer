@@ -5,9 +5,9 @@ converge from a research question to a coherent paper. Discussion stays centered
 on the paper; a versioned Authoring Graph preserves the meaning, evidence and
 decisions behind it. Agents realize one approved sentence intent at a time.
 
-> **Status: W0 design phase.** This repository is being re-baselined from the
-> former Writer 0.2 skill distribution. It does not yet contain a supported
-> authoring runtime or end-user release.
+> **Status: V0 revision checks proposed.** [ADR 0009](docs/adr/0009-revision-first.md)
+> puts revision checks ahead of the W1 authoring runtime. Paper Studio is
+> deferred. V0 tooling and a supported authoring runtime remain unimplemented.
 
 ## Product boundary
 
@@ -165,7 +165,8 @@ their storage remain separate from the paper. See the
 | Document | Purpose |
 |---|---|
 | [Status](STATUS.md) | Current phase, accepted decisions, and immediate gate |
-| [Roadmap](ROADMAP.md) | W0-W5 milestones and exit criteria |
+| [Roadmap](ROADMAP.md) | V0, paused W0 work and W1–W5 exit criteria |
+| [ADR 0009](docs/adr/0009-revision-first.md) | Proposed V0 revision workflow and Sentence Intent remapping |
 | [Vision](docs/vision.md) | Product problem, user, goals, and non-goals |
 | [Principles](docs/principles.md) | Product invariants and researcher-control rules |
 | [Design refinement](docs/adr/0008-paper-centered-incremental-commitment.md) | Accepted principles versus implementation hypotheses |
@@ -198,13 +199,14 @@ their storage remain separate from the paper. See the
 
 ## Current implementation rule
 
-W0 validates workflow and feasibility before production contracts freeze.
-Run the author walkthrough and bounded host checks, then authorize only the
-minimal W1 path: one paragraph within a paper scaffold, including impact
-review, style calibration, direct-edit reconciliation and recovery.
+Start with the V0 workspace, revision record, deterministic `check` command and
+agent protocol. Use one line of style guidance. V0 makes no model calls and
+needs no UI. Back-test against private revision history, then try one real use.
+The W0 synthetic walkthrough and host probes are paused. W1 still requires
+separate authorization and a qualified host.
 
 Do not add a general editor, autonomous drafting agents, broad generation,
-provider API path or production schemas during this design phase. RFCs remain
+provider API path or production schemas during V0. RFCs remain
 Provisional. Repository checks and a merged design PR do not establish user
 benefit, semantic accuracy or host conformance.
 

@@ -1,7 +1,6 @@
 # Contributing to RKA Writer
 
-RKA Writer is in a design-first phase. Contributions should make decisions
-clearer and testable before increasing implementation surface.
+RKA Writer is starting V0 with deterministic checks for manuscript revisions.
 
 ## Where work belongs
 
@@ -37,11 +36,12 @@ clearer and testable before increasing implementation surface.
 
 ## Implementation gate
 
-During W0, use documentation, supplied-text mockups, design fixtures and
-disposable experiments to answer named questions. Start with the author
-walkthrough and read-only host inspection. Do not add a production editor,
-model gateway, autonomous agents or broad drafting path. Inference-consuming
-probes need established billing/isolation protection and scoped authorization.
+V0 permits the per-paper scaffold, record format, deterministic `check` command
+and agent protocol in [ADR 0009](docs/adr/0009-revision-first.md). V0 makes no
+model calls. Defer Paper Studio and pause the W0 walkthrough and host probes.
+Do not add a production editor, model gateway, autonomous agents or broad
+drafting path. Inference-consuming probes need established billing/isolation
+protection and scoped authorization.
 
 No contribution may add provider API credentials, direct model API calls,
 metered fallback, local-model fallback, or a cross-provider model selector
