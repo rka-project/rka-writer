@@ -7,6 +7,8 @@ more documentation proves the product works.
 ```mermaid
 flowchart LR
     V0["V0<br/>check manuscript revisions"] --> W1["W1<br/>one paragraph in a paper"]
+    V0 --> P["Phase 1<br/>local research planning"]
+    P -.-> W1
     W0["W0 paused<br/>synthetic walkthrough and host probes"] -.-> W1
     W1 --> W2["W2<br/>repeatable convergence"]
     W2 --> W3["W3<br/>document integration"]
@@ -14,10 +16,34 @@ flowchart LR
     W4 --> W5["W5<br/>comparative evaluation"]
     H["Researcher walkthroughs and reader checks"] -.-> W0
     H -.-> V0
+    H -.-> P
     H -.-> W1
     H -.-> W2
     H -.-> W3
 ```
+
+## Phase 1 — Research Workbench
+
+The [local planning pilot](docs/research-workbench.md) reuses the V0
+workspace and decision ledger. Authors may start with a Core question,
+evidence or a tentative explanation, keep several narrative alternatives,
+and confirm selected technical choices before drafting. The full Paper Studio
+and host execution remain separate work.
+
+| Checkpoint | How to test it |
+|---|---|
+| Work before prose | Follow a journal through a scoped claim to the paragraph purpose and sentence function. Leave unknowns visible. |
+| Change direction | Compare two narratives, preserve independent changes, and resolve conflicting choices explicitly. Check the unchanged sources and drawings. |
+| Resume after discussion | Reopen a paper after restart and recover who proposed a change, what the change affects and which claims are still open. |
+| Detect upstream changes | Change a fictional source. Verify that the affected decision needs review while unrelated material remains available. |
+| Check a decision in context | Identify the document, decision and pending work by date. Inspect the original words, the current status of their source and the scope the author assigned to this claim. |
+| Limit a revision | Preview dependent passages, save as a separate alternative and reopen the change report. Check one untouched neighbor, one explicit prerequisite and the actual file selected by a protected figure. |
+
+Local engineering checks and two private historical reconstructions exercise
+parts of these paths. The remaining evaluation is
+an author-led pivot with real material. Record time, missing explanations,
+false alarms and unintended changes. The writing runtime and later revision
+integration still need their own decisions and evidence.
 
 ## V0 — Check manuscript revisions
 
@@ -28,7 +54,22 @@ adjacent source comments and style guidance to one line. V0 makes no model
 calls. Defer the Paper Studio UI and RFC 0003 calibration.
 
 The [offline pilot](docs/v0-quickstart.md) supports one annotated passage.
+The [planning exercise](docs/v0-argument-map.md) tests the same record before
+prose. Measure how much the researcher needs to read and decide per pivot.
+Test whether another author can recover the disputed claim and its evidence
+without reconstructing a conversation. Count unaffected sentences and drawings
+changed, old explanations lost, unnecessary holds and cases where a retained
+sentence should actually have been reopened.
+
+Use one small project to compare a baseline and a Writer-assisted revision
+from the same inputs. Record author time and independent reader answers
+separately. An improvement in one does not establish an improvement in the other.
 Validate V0 against private revision history, then in one real use.
+Include a shortening request in the trial. Use the
+[explanation cases](docs/evaluation/explanation-review.md) to compare
+adjacent-only review with an additional reading-version comparison. Record
+missed losses, valid cuts challenged, reader answers and author effort before
+deciding whether to automate any part of the review.
 
 ## W0 — Validate the workflow and execution boundary (paused)
 

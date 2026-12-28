@@ -1,0 +1,55 @@
+{
+  "example_only": true,
+  "paragraph_id": "metric",
+  "owner": "fictional author",
+  "purpose": "Identify what the ranking counts.",
+  "paragraphs": {
+    "result": {"purpose": "Contrast geographic coverage with headcount."}
+  },
+  "intents": [
+    {
+      "intent_id": "define",
+      "version": 1,
+      "text": "Define the unit before comparing plans.",
+      "term_lock_ids": ["metric"]
+    },
+    {
+      "intent_id": "setup",
+      "version": 1,
+      "text": "Introduce the comparison area.",
+      "example_ids": ["coast"],
+      "exhibit_ids": ["map"]
+    },
+    {
+      "intent_id": "infer",
+      "version": 1,
+      "paragraph_id": "result",
+      "text": "Explain why the rankings can differ.",
+      "term_lock_ids": ["metric"],
+      "reuse_example_ids": ["coast"],
+      "evidence_use_ids": ["comparison"],
+      "exhibit_ids": ["counts"]
+    }
+  ],
+  "terms": {
+    "metric": {
+      "label": "reach",
+      "definition": "share of districts served",
+      "forbidden": ["radius"]
+    }
+  },
+  "examples": {
+    "coast": {
+      "parameters": {
+        "area": {"value": "coastal districts", "locator": "Map legend"}
+      }
+    }
+  },
+  "exhibits": {
+    "map": {"kind": "figure", "label": "Study area", "locator": "Map legend", "path": "legend.txt"},
+    "counts": {"kind": "table", "label": "Plan comparison", "locator": "Rows A and B", "path": "basis.md"}
+  },
+  "evidence": {
+    "comparison": {"source_id": "fictional-data", "scope": "One illustrative pair of plans.", "locator": "Rows A and B"}
+  }
+}

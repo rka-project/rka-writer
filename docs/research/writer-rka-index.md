@@ -1,6 +1,6 @@
 # Writer Design: RKA Record Index
 
-- Design reviewed: 2026-12-20, earlier records preserved
+- Design reviewed: 2026-12-23, earlier records preserved
 - Local project: `rka_development` / `prj_01KKQM9JFG67GT5FGWTAHD9YE4`
 - Pinned RKA entry: `jrn_01M2GP92G7QG3BFJXW5F75TC1C`
 - Purpose: navigation and provenance, not an implementation or efficacy claim
@@ -14,6 +14,8 @@ evidence and historical context.
 
 | Record | RKA ID | How to use it |
 |---|---|---|
+| [Minimal necessary editing](../design/writer-framework-synthesis.md#revising-an-existing-paper) | `jrn_01MAJFFDSPWS4TKY1HDRW9XHPC` | PI directive on revision scope and stability. Preserve agreed figures and structure when clarifying content. |
+| [Explanation before compression](../rfcs/0005-explanation-before-compression.md) | `dec_01MAJ8P6582SRTF0E7GW3AS15M` | PI priority for scientific writing. The two-version review procedure remains provisional. |
 | [Revision responsibilities](../rfcs/0004-revision-handoff.md) | `dec_01MAAQ08TKJN65JH90GP6F18RB` | PI-approved boundaries. The proposed file exchange still needs validation. |
 | [V0 direction](../adr/0009-revision-first.md) | `jrn_01MAAH2BSX9FCYJGV4SK4E3130`, `jrn_01MAAH2G3ZEQ80G52M7EKW4CN0`, `jrn_01MAAH2JEYX2WG92PFKY1H8J61`, `jrn_01MAAH2ME0BJJW249HZC2GSDBS` | Revision checks first, remap every merge and split, defer UI and calibration. ADR 0009 is Accepted. |
 | Research-question parent | `dec_01M071KCT1DKQHXGMPP906A0TH` | Connect Writer work to auditable claims and progressive drafting |
@@ -166,3 +168,22 @@ not a researcher study, arbitrary-text analysis, production runtime or W0 exit.
 Initial preview/browser-test failures and remaining design limitations are
 retained in the review. Author comprehension and one real paragraph are the
 next learning priorities; accepted architectural boundaries are unchanged.
+
+## December 23: Explanations and stability across revisions
+
+The current pilot follows ADR 0009. Earlier W0 priorities above describe
+their original phase. The [V0 trial](../evaluation/explanation-review.md)
+uses a fictional example. Keep actual manuscripts and individual reader
+feedback private.
+
+The [repair examples](../evaluation/explanation-review.md#test-the-scope-of-a-repair)
+illustrate the later directive on minimal editing. A local explanation,
+a change to agreed artwork and a layout correction have different scopes.
+The examples are manual review proposals. The directive establishes no
+fixed ladder of edits or automated approval rule.
+
+| Record | RKA ID | Scope |
+|---|---|---|
+| PI direction | `jrn_01MAJ8MBHMSVM71AD9K6H315EH` | Explain the content before optimizing page count. |
+| Observation | `jrn_01MAJ8N9FTC0F6BCBBS2N45QZM` | Private revision comparison and limitations of a literal term check. |
+| Proposed procedure | `jrn_01MAJ8TVBKBR4R53T2MXH5SHNH` | [RFC 0005](../rfcs/0005-explanation-before-compression.md), controls and evaluation plan. Reader benefit has yet to be measured. |

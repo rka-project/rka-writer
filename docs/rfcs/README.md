@@ -14,6 +14,7 @@ choices should also be captured as focused ADRs.
 | [0002](0002-subscription-host-and-paper-studio.md) | Provisional | Subscription host and Paper Studio interaction |
 | [0003](0003-researcher-owned-style-profile.md) | Provisional | Researcher-owned term, prose, and tone profile |
 | [0004](0004-revision-handoff.md) | Provisional | Revision ownership and [shared file formats](../contracts/revision-handoff-v1/README.md) |
+| [0005](0005-explanation-before-compression.md) | Provisional | Explain before fitting pages and compare cuts against a complete reading version |
 
 [ADR 0008](../adr/0008-paper-centered-incremental-commitment.md) accepts the
 revised product principles, not the untested layout, schemas or host mechanism.

@@ -5,8 +5,9 @@ what can be claimed; what readers need in what order; and how the admitted
 meaning should be expressed. Later insight can reopen an earlier commitment.
 
 The [framework synthesis](../design/writer-framework-synthesis.md) consolidates
-these loops. The operational refinements below remain proposals under ADR 0008,
-not a new implementation gate or an evaluated workflow.
+these loops. The operational refinements below remain proposals under
+[ADR 0008](../adr/0008-paper-centered-incremental-commitment.md) and
+[ADR 0009](../adr/0009-revision-first.md).
 
 ## A useful discussion, not a form sequence
 
@@ -20,6 +21,32 @@ A decision scheduler recommends high-impact unresolved issues but allows the
 author to choose focus. Do not require a fixed number of turns or options.
 
 ## Local readiness, global awareness
+
+The [offline implementation](../v0-argument-map.md) distinguishes three
+actions. Freezing a packet records its bytes. A technical decision binds
+only the selected claims, contracts or intents to the displayed basis.
+Selecting wording binds one supplied sentence to a current intent and the
+versions of any earlier sentences that it depends on. A new use of an
+unchanged figure does not reopen its design.
+
+The author can change the working outline and compare it to the last
+snapshot without creating a round. Keep unfinished branches visible.
+When comparing two snapshots, traverse both graphs so that deleting a link
+does not hide who relied on it. A restored string alone cannot reactivate
+approval after a material change. An author can reaffirm the original wording
+after reviewing its new basis.
+
+In the Workbench a sentence's position follows its neighbor's stable ID.
+An explicit reasoning prerequisite follows a specific version. Updating a
+neighbor alone leaves an independent sentence's technical decision intact.
+Reordering or changing an explicit prerequisite calls for another look.
+History retains the original ordering rule for earlier decisions.
+
+Each change report distinguishes the items actually edited, the unchanged
+items that depend on them and the rest of the declared graph. The author
+can inspect the path that puts a sentence in scope. Preserving a file and
+preserving its use are separate checks. A retained drawing can disappear
+from the paper when an author edits only a TeX reference.
 
 Paper question, claim portfolio, Paper Spine, section purpose and paragraph
 allocation ground the current target. Unrelated later sections may stay
@@ -38,6 +65,19 @@ reconciliation without deleting or overwriting the edits.
 4. Block affected production for invalid or unknown semantic effects.
 5. Show impact and support explicit revalidation, revision, branching or
    retirement. Never silently rewrite or rebind.
+
+## Preserve decisions across rounds
+
+Use the current source as the edit base. Look up the last disposition and
+the agreed structure where relevant. A reading version helps recover an
+explanation. It never licenses restoring an old file over a newer human edit.
+
+Distinguish what the editor can inspect, what the author permitted it to
+change and what needs checking afterward. A caption edit may require reading
+the whole section and inspecting two rendered pages. Its edit scope still
+ends at the caption. If the drawing itself contradicts the approved claim,
+surface that conflict separately. See the
+[repair protocol](../design/language-and-revision-protocol.md#choose-the-smallest-sufficient-repair).
 
 ## What convergence means
 

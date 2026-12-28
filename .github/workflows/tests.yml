@@ -17,6 +17,12 @@ jobs:
         with:
           node-version: "22"
       - run: node --check prototypes/w0/studio.mjs
+      - run: node --check rka_writer/map_assets/map.js
+      - run: |
+          for asset in rka_writer/workbench/assets/*.js; do
+            node --input-type=module --check < "$asset"
+          done
+          node --check scripts/workbench_smoke.mjs
       - run: node --test prototypes/w0/*.test.mjs
 
   test:
@@ -43,4 +49,4 @@ jobs:
           legacy/core-import-v1/tests/test_staging_import.py
           tests/test_design_repository.py
           tests/test_revision_handoff.py
-          rka_writer scripts/paired_walkthrough.py tests/test_v0*.py
+          rka_writer scripts/paired_walkthrough.py scripts/argument_walkthrough.py tests/test_v0*.py tests/test_workbench.py

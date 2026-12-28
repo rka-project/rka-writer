@@ -15,7 +15,9 @@
 7. **One sentence with context.** Use a compact version-bound paper capsule and
    full paragraph intent plan, not independent sentence prompts or a Core dump.
 8. **Concepts before labels.** Technical correctness and field meaning outrank
-   personal habits; lock needed terms before realization.
+   personal habits. Lock needed terms before realization. Recheck how each
+   affected concept is named after revision, including in figures and tables.
+   Keep approved distinctions even when two terms sound similar.
 9. **Impact, never silent rewriting.** Classify changed dependencies, block
    invalid/uncertain affected production and keep historical versions intact.
 10. **Separate lifecycle, readiness and assessment.** Accepted history,
@@ -36,3 +38,13 @@
     selected content sent to cloud-backed hosts.
 18. **Validate before freezing.** Observe author/reader behavior early. A
     documentation merge is not W0/W1 completion or host qualification.
+19. **Explain before compressing.** Establish a clear reading draft for the
+    intended audience before fitting a page limit. Protect the reasoning a
+    reader needs at first use across revisions. A smoother sentence can still
+    lose an explanation. [RFC 0005](rfcs/0005-explanation-before-compression.md)
+    proposes how to review that risk.
+20. **Make only necessary edits.** Preserve the structure, figures and
+    explanations that authors and readers already rely on. Add enough detail
+    to resolve the specific difficulty. If that requires revisiting a settled
+    choice, explain why and let the researcher decide. Stop when the problem
+    is resolved. See [revision scope](design/language-and-revision-protocol.md#choose-the-smallest-sufficient-repair).

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="writer-session" content="__SESSION_TOKEN__" />
+    <title>Research Workbench · RKA Writer</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to workspace</a>
+    <div id="shell">
+      <aside id="rail" aria-label="Workspace navigation"></aside>
+      <button id="scrim" type="button" aria-label="Close navigation"></button>
+      <section id="workspace">
+        <header id="header"></header>
+        <div id="panes">
+          <main id="main" tabindex="-1"><p class="muted">Opening your library…</p></main>
+          <aside aria-label="Item details" id="detail"></aside>
+        </div>
+      </section>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <noscript>Enable JavaScript to run the local Workbench.</noscript>
+  </body>
+</html>

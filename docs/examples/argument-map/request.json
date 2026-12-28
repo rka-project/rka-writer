@@ -1,0 +1,7 @@
+{
+  "request_id": "count-districts", "owner": "Example author",
+  "category": "C", "topic": "metric", "event": "opened",
+  "summary": "Could the ranking count only districts with a permanent library?",
+  "reason": "This would change the eligible population.",
+  "sources": [{"channel":"meeting","locator":"Fictional discussion, item A"}]
+}

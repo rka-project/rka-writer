@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 87">
+  <title>Illustrative routes A and B across ten districts</title>
+  <path d="M40 22H340M40 62H340" fill="none" stroke="#e5e7eb" stroke-width="22" stroke-dasharray="24 6"/>
+  <path d="M40 22H220M220 62H340" fill="none" stroke="#234e45" stroke-width="22" stroke-dasharray="24 6"/>
+  <g font-family="sans-serif" font-size="14"><text x="10" y="27">A</text><text x="10" y="67">B</text></g>
+</svg>

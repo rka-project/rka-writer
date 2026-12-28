@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 from .io_utils import dump, identifier
@@ -13,10 +15,11 @@ _TEX_WRAPPER = re.compile(
     r"\\(?:documentclass(?:\[[^]]*\])?\{[\w-]+\}|(?:begin|end)\{document\})"
 )
 _END = re.compile(r"""(?:[.!?](?=[\s"'”’)\]]|$)|[。！？])["'”’)\]]*""")
+_GLOSS = re.compile(r"\((?:e\.g|i\.e)\.(?=\s+[^()\s][^()]*\))", re.IGNORECASE)
 _MD_HIDDEN = re.compile(r"[\[\]|\x60\\]|<[!/?A-Za-z]|-->|^(?:::|!|[>#%])|\{[.#]")
 _NUMBER = re.compile(r"[+\-−]?(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?")
 _COMPARATOR = re.compile(
-    r"(?:[<>=≤≥±~≈]+|\b(?:below|above|under|over|about|approximately|at least|"
+    r"(?:[<>=≤≥±~≈]+|\b(?:below|above|under|over|about|approximately|exactly|at least|"
     r"at most|up to|less than|more than|greater than|no (?:more|less) than))\s*$",
     re.IGNORECASE,
 )
@@ -153,7 +156,10 @@ def _parse(source, tex, issue):
                 name,
                 line,
             )
-        ends = list(_END.finditer(visible))
+        # Only skip the period introducing a parenthetical gloss. Punctuation
+        # in the gloss itself still counts, and source offsets stay untouched.
+        gloss_periods = {m.end() - 1 for m in _GLOSS.finditer(visible)}
+        ends = [m for m in _END.finditer(visible) if m.start() not in gloss_periods]
         if len(ends) != 1 or ends[0].end() != len(visible):
             issue(
                 "sentence_count",
@@ -188,9 +194,134 @@ def _literal(text, phrase):
     return re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text) is not None
 
 
-def _check_quantities(text, quantities, flag):
+_CONDITION_START = re.compile(
+    r"^(?:after|before|during|in|under|when|if|for|with|within|at|among|on|while|from)\s"
+)
+
+
+def _claim_phrase(text, key, phrase):
+    """Moving a qualifier to the beginning can capitalize its first word."""
+    if _literal(text, phrase):
+        return True
+    if key != "condition" or not _CONDITION_START.match(phrase):
+        return False
+    opening = phrase[0].upper() + phrase[1:]
+    return re.match(re.escape(opening) + r"(?!\w)", text) is not None
+
+
+def _relative_order(text, actor, obj):
+    """Return order only for one unambiguous, non-overlapping pair."""
+    positions = []
+    for phrase in (actor, obj):
+        hits = list(re.finditer(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text))
+        if len(hits) != 1:
+            return None
+        positions.append(hits[0])
+    a, b = positions
+    if a.end() <= b.start():
+        return 1
+    if b.end() <= a.start():
+        return -1
+    return None
+
+
+def _compare_wording(row, previous, item, record):
+    """Non-blocking reading prompts. These cues cannot establish semantic drift."""
+    old, new = previous["visible"], row["visible"]
+    if old == new:
+        return
+    if (
+        not item.get("force")
+        and _PLANNED.search(old)
+        and not _PAST.search(old)
+        and _PAST.search(new)
+        and not _PLANNED.search(new)
+    ):
+        yield (
+            "work_status",
+            "Has a plan become a reported result? Check the evidence for completion.",
+        )
+    for key in _ids(item, "claim_ids"):
+        claim = record.get("claims", {}).get(key)
+        if not isinstance(claim, dict) or not claim:
+            continue
+        roles = (claim["actor"], claim["object"])
+        before = _relative_order(old, *roles)
+        if before and _relative_order(new, *roles) == -before:
+            yield (
+                "role_order",
+                "The actor and object changed order. Check who acted and who was affected.",
+            )
+            break
+
+
+_RANGE = re.compile(r"\s+to\s+|\s*–\s*")
+_POSTFIX = re.compile(
+    r"\s+(or more|or fewer|or less|exactly)\b(?=\s*[,.;:!?)]|\s*$)", re.IGNORECASE
+)
+_BOUNDS = {
+    "or more": "at least",
+    "or fewer": "at most",
+    "or less": "at most",
+    "exactly": "exactly",
+}
+
+
+def _observed_quantities(text, unit_pattern, declared):
+    """Bind the visible quantities and identify adjacent range endpoints."""
+    values, starts, postfixes = [], [], []
+    remaining = Counter(declared)
+    end = 0
+    for token in _NUMBER.finditer(text):
+        bound = _COMPARATOR.search(text, end, token.start())
+        suffix = unit_pattern.match(text, token.end())
+        unit = suffix[1] if suffix else None
+        if values and unit and _RANGE.fullmatch(text, end, token.start()):
+            lower, first_unit, comparator = values[-1]
+            if first_unit is None or first_unit == unit:
+                values[-1] = (lower, unit, comparator)
+                starts.append(len(values) - 1)
+        prefix = bound.group().strip().lower() if bound else ""
+        postfix = _POSTFIX.match(text, suffix.end()) if suffix else None
+        if postfix:
+            bound_after = _BOUNDS[postfix[1].lower()]
+            # A declared bound may be written after the unit. A legacy record
+            # with no bound still needs a comparison against its prior wording.
+            if not prefix and remaining[token.group(), unit, bound_after] > 0:
+                prefix = bound_after
+            elif prefix:
+                prefix += " + " + bound_after
+            else:
+                postfixes.append((token.group(), unit, bound_after))
+        observation = (token.group(), unit, prefix)
+        remaining[observation] -= 1
+        values.append(observation)
+        end = suffix.end() if suffix else token.end()
+    return values, starts, postfixes
+
+
+def _range_pairs(values, starts):
+    return [values[i : i + 2] for i in starts]
+
+
+def _check_pairs(declared, observed, starts, flag):
+    # Match disjoint declaration pairs before allowing other values to move.
+    if any(b == a + 1 for a, b in pairwise(starts)):
+        flag("quantity_changed", "A quantity cannot join two adjacent ranges.")
+        return
+    pos = 0
+    for pair in _range_pairs(observed, starts):
+        while pos + 1 < len(declared) and declared[pos : pos + 2] != pair:
+            pos += 1
+        if pos + 1 >= len(declared):
+            flag("quantity_changed", "Declare both range endpoints in reading order.")
+            return
+        pos += 2
+
+
+def _check_quantities(text, quantities, flag, previous=None):
     """Bind each digit occurrence once, including the exact unit and bound."""
-    numbers = list(_NUMBER.finditer(text))
+    declared = []
     for item in quantities:
         if not isinstance(item, dict):
             raise TypeError("Expected a quantity object")
@@ -201,27 +332,43 @@ def _check_quantities(text, quantities, flag):
             raise ValueError("Invalid quantity or comparator")
         if not _has_text(item.get("locator")):
             flag("quantity_locator", "Every quantity needs a source locator.")
-        for i, token in enumerate(numbers):
-            if token.group() != value:
-                continue
-            bound = _COMPARATOR.search(text[: token.start()])
-            if (bound.group().strip() if bound else "") != comparator:
-                continue
-            if re.match(r"\s*" + re.escape(unit) + r"(?![\w/])", text[token.end() :]):
-                numbers.pop(i)
-                break
-        else:
+        declared.append(
+            (value, unit, _BOUNDS.get(comparator.lower(), comparator.lower()))
+        )
+
+    if declared:
+        units = sorted({unit for _, unit, _ in declared}, key=len, reverse=True)
+        unit_pattern = re.compile(
+            r"\s*(" + "|".join(map(re.escape, units)) + r")(?![\w/])"
+        )
+        observed, starts, postfixes = _observed_quantities(text, unit_pattern, declared)
+        expected, actual = Counter(declared), Counter(observed)
+        if expected - actual:
             flag(
                 "quantity_changed",
                 "A declared value, comparator or unit is absent or changed.",
             )
-    if numbers:
+        else:
+            _check_pairs(declared, observed, starts, flag)
+        if previous is not None and previous != text:
+            prior = _observed_quantities(previous, unit_pattern, declared)
+            if _range_pairs(*prior[:2]) != _range_pairs(observed, starts):
+                flag("range_changed", "A numeric range changed. Review its endpoints.")
+            if Counter(prior[2]) != Counter(postfixes):
+                flag(
+                    "quantity_changed",
+                    "A qualifier after a quantity changed. Check the intended bound.",
+                )
+        unbound = actual - expected
+    else:
+        unbound = _NUMBER.search(text)
+    if unbound:
         flag(
             "number_unbound", "A number has no matching declared quantity and locator."
         )
 
 
-def _check_sentence(row, item, record, issue):
+def _check_sentence(row, item, record, issue, previous=None):
     name, text = row["intent_id"], row["visible"]
 
     def flag(code, message):
@@ -280,18 +427,33 @@ def _check_sentence(row, item, record, issue):
         ):
             flag("evidence_scope", "Record the evidence locator and scope.")
     quantities = _quantities(item).copy()
+    # A sentence can rely on a publication claim without stating every
+    # literal in it. Check identity and retain the link through remaps.
+    if set(_ids(item, "claim_ids")) & set(_ids(item, "context_claim_ids")):
+        flag("claim_role", "Specify one role for each claim in this sentence.")
+    for claim in resolve("context_claim_ids", "claims"):
+        if not _has_text(claim.get("statement")):
+            flag(
+                "claim_scope", "Identify the publication claim this sentence relies on."
+            )
     for claim in resolve("claim_ids", "claims"):
         for key in ("actor", "condition", "object"):
-            if not _literal(text, _string(claim.get(key), key)):
+            if not _claim_phrase(text, key, _string(claim.get(key), key)):
                 flag("claim_changed", f"The declared {key} needs review.")
         quantities.extend(_quantities(claim))
-    for example in resolve("example_ids", "examples"):
+
+    def parameters(example):
         params = example.get("parameters")
         if not isinstance(params, dict) or not params:
             raise ValueError("Expected named running-example parameters")
         for parameter in params.values():
             if not isinstance(parameter, dict):
                 raise TypeError("Expected a parameter object")
+            _string(parameter.get("value"), "parameter")
+            yield parameter
+
+    for example in resolve("example_ids", "examples"):
+        for parameter in parameters(example):
             if "unit" in parameter:
                 quantities.append(parameter)
             elif not _has_text(parameter.get("locator")) or not _literal(
@@ -301,7 +463,21 @@ def _check_sentence(row, item, record, issue):
                     "example_changed",
                     "An example parameter or its locator needs review.",
                 )
-    _check_quantities(text, quantities, flag)
+    # A later inference can depend on the example without restating its values.
+    if set(item.get("example_ids", [])) & set(_ids(item, "reuse_example_ids")):
+        flag("example_role", "Choose setup or reuse for each example in this sentence.")
+    for example in resolve("reuse_example_ids", "examples"):
+        for parameter in parameters(example):
+            if not _has_text(parameter.get("locator")):
+                flag("example_locator", "A reused example needs a source locator.")
+    for exhibit in resolve("exhibit_ids", "exhibits"):
+        if exhibit.get("kind") not in ("figure", "table") or not all(
+            _has_text(exhibit.get(field)) for field in ("label", "locator")
+        ):
+            flag("exhibit_reference", "Supply a figure or table label and locator.")
+        if "path" in exhibit:
+            _string(exhibit["path"], "exhibit path")
+    _check_quantities(text, quantities, flag, previous)
 
 
 def _quantities(owner):
@@ -313,7 +489,10 @@ def _quantities(owner):
 
 _DEPENDENCIES = {
     "claim_ids": "claims",
+    "context_claim_ids": "claims",
     "example_ids": "examples",
+    "reuse_example_ids": "examples",
+    "exhibit_ids": "exhibits",
     "term_lock_ids": "terms",
     "evidence_use_ids": "evidence",
 }
@@ -405,7 +584,15 @@ def _intents(record):
         raise TypeError("Expected record.intents as a list")
     if record.get("paragraph_id") is not None:
         _string(record["paragraph_id"], "paragraph_id")
-    for name in ("claims", "examples", "approvals", "terms", "evidence", "paragraphs"):
+    for name in (
+        "claims",
+        "examples",
+        "exhibits",
+        "approvals",
+        "terms",
+        "evidence",
+        "paragraphs",
+    ):
         data = record.get(name, {})
         if not isinstance(data, dict) or not all(
             isinstance(x, dict) for x in data.values()
@@ -473,6 +660,7 @@ def check_document(
     if ext not in (".md", ".tex"):
         raise ValueError("Expected a Markdown or TeX source")
     issues = []
+    prompts = []
     impacted = set()
 
     def issue(code, message, name=None, line=None):
@@ -483,6 +671,8 @@ def check_document(
             impacted.add(name)
 
     rows = _parse(source, ext == ".tex", issue)
+    old_rows = _parse(baseline, ext == ".tex", issue) if baseline is not None else []
+    old = {_key(row): row for row in old_rows}
     intents = {
         key: item
         for key, item in _intents(record).items()
@@ -519,16 +709,24 @@ def check_document(
                 row["line"],
             )
             continue
-        _check_sentence(row, item, record, issue)
+        _check_sentence(row, item, record, issue, old.get(key, {}).get("visible"))
+        if key in old:
+            for code, message in _compare_wording(row, old[key], item, record):
+                prompts.append(
+                    {
+                        "code": code,
+                        "message": message,
+                        "intent_id": name,
+                        "line": row["line"],
+                    }
+                )
 
     retired = set()
     remaps = record.get("remaps", []) if remaps is None else remaps
     if not isinstance(remaps, list):
         raise TypeError("Expected a list of remaps")
     if baseline is not None:
-        old_rows = _parse(baseline, ext == ".tex", issue)
         retired = _remap_history(old_rows, rows, remaps, intents, issue)
-        old = {_key(row): row for row in old_rows}
         if not remaps and set(old) == seen:
             for previous, row in zip(old_rows, rows):
                 if _key(previous) != _key(row):
@@ -592,6 +790,7 @@ def check_document(
         reader.append(row["visible"])
     return {
         "issues": issues,
+        **({"review_prompts": prompts} if prompts else {}),
         "sentences": rows,
         "impacted": sorted(impacted),
         "reader_text": "" if issues else "\n".join(reader) + "\n",

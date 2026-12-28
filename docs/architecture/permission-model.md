@@ -8,11 +8,14 @@ host isolation that must support this design.
 |---|---|---|---|
 | Read selected Core context | Scoped read-only proposal work | Establish task/source scope | No Core mutation |
 | Discuss, inspect or compare | May suggest and explain | Free to explore, park or change focus | No approval inferred |
+| Record a technical freeze | Identify the exact basis and affected uses | Approve only displayed targets, or reopen them | Dependent approvals can expire. No wording or diagram changes. |
+| Route a collaborator request | Propose a responsible layer and target | Resolve scientific and structural choices | A routed suggestion may put affected work on hold. Only the researcher can settle it. |
 | Select question, claims, evidence or narrative | Propose exact changes | Approve displayed versions/bundle | None |
 | Approve paragraph purpose/intent plan | Propose coupled bundle | Review/edit/approve exact preview | No hidden child approvals |
 | Lock terms or promote style rule | Propose with scope | Explicit approval, including override scope | None |
 | Realize sentence | One admitted intent, qualified host | Accept/edit/reject candidate | Never auto-accept |
 | Human scratch/direct editing | No broad agent drafting permission | May write or edit freely | Preserve bytes; mark reconciliation |
+| Clarify an existing figure | Propose a scoped text change or flag a visual error | Authorize the exact target. Decide separately on any redesign outside that scope. | No redesign inferred from approval of a caption or claim |
 | Apply formatting-only change | Bounded proposal | Explicit policy may permit | Only within that policy |
 | Classify upstream impact | May assist semantic assessment | Resolve uncertain meaning | Deterministic traversal; never rewrite |
 | Revalidate affected artifact | Propose assessment | Approve new compatibility/version event | Never silently rebind history |

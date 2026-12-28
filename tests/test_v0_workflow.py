@@ -180,6 +180,24 @@ def test_planned_result_cannot_be_accepted_even_if_numeric_lint_passes(paper):
         )
 
 
+def test_reading_comparison_replays_the_exact_preview_without_an_event(paper):
+    preview(paper)
+    before = manifest(paper.path)
+    with paper.transaction() as s:
+        checked = w.inspect_candidate(s, "p", SUITE, reading_round="first")
+        report = checked["reading_comparison"]
+        assert not report["unavailable"]
+        assert report["base_to_target"] == report["reading_to_target"]
+        candidate = s.root / "preview/candidate/main.tex"
+        assert report["target_source_sha256"] == manifest(candidate.parent)["main.tex"]
+        assert checked["candidate_sha256"] != report["target_source_sha256"]
+        assert "reading_comparison" not in w.decision_scope(s, None, "p", SUITE)
+    assert manifest(paper.path) == before
+    candidate.write_bytes(candidate.read_bytes() + b"\n")
+    with paper.transaction() as s, pytest.raises(ValueError, match="differ"):
+        w.inspect_candidate(s, "p", SUITE, reading_round="first")
+
+
 def test_fresh_review_invalidates_decision_and_requires_finding_action(paper):
     if not REVIEWER.exists():
         pytest.skip("Set RKA_REVIEWER_ROOT to exercise the independent reader index")
@@ -314,6 +332,10 @@ def test_split_inherits_approved_meaning_but_not_author_acceptance(paper):
         w.preview(s, "p", "a", plan, SUITE)
         view = w.decision_scope(s, None, "p", SUITE)
         assert not view["issues"] and len(view["remap_report"][0]["retained_as"]) == 2
+        comparison = w.inspect_candidate(s, "p", SUITE, reading_round="first")
+        (group,) = comparison["reading_comparison"]["reading_to_target"]
+        assert [r["intent_id"] for r in group["before"]] == ["comparison-1"]
+        assert [r["intent_id"] for r in group["after"]] == ["left", "right"]
         with pytest.raises(ValueError, match="independent audit"):
             w.decide(s, "bad", decision(s), SUITE)
         info = w.export_reader(s, "p", SUITE, REVIEWER)
