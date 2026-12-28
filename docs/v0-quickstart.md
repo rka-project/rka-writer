@@ -1,5 +1,10 @@
 # Writer V0 and Proposal Desk 0.2
 
+For research planning, try the [local Workbench](research-workbench.md)
+or [start from a question in the CLI](v0-argument-map.md).
+The same guide covers the read-only HTML map, technical decisions before
+prose, supplied sentence choices and the revision inventory.
+
 Start with one passage whose meaning matters. The local pilot keeps a private
 history of feedback, author decisions and exact candidate files. It never
 generates prose, runs a model, writes back to Core, updates the shared
@@ -62,6 +67,58 @@ Place incoming request, review and decision JSON outside it.
 V0 limits the record to 256 KiB and current rules to 8 KiB. These are pilot
 limits. Keep one line of style guidance. The separate ledger grows with the
 events. All files are local plaintext. Use one trusted operator at a time.
+
+### Keep a repair local
+
+Before admission, check the latest passage and the author's last decision.
+State the reader's difficulty, the permitted target and what stays fixed.
+For example, clarify the unit in the selected sentence while preserving the
+approved paragraph order and figure. If a collaborator already clarified
+it, use the no-change path below. Otherwise preview only the selected intents.
+
+At review, inspect the diff for unrelated edits and locate the answer in
+the visible result. If a figure matters, check the rendered document separately.
+Record any missing context in the review or decision reason. V0 handles plain
+passages. Keep artwork and page layout changes outside this command sequence.
+[Try the manual cases](evaluation/explanation-review.md#test-the-scope-of-a-repair).
+
+### Check names before closing the round
+
+For each affected term, compare new wording with the approved definition
+even if the locked word is still present. Check the first use and related
+captions, table labels and artwork in the visible draft. Record conflicting
+names and unchecked material alongside the finding. Use the
+[manual review](design/language-and-revision-protocol.md#term-locks-across-revisions)
+for these judgments. If a new name changes the unit or scope, return to
+the author before changing the term record.
+
+### Optional manual review for a shortening request
+
+Follow the [proposed explanation review](rfcs/0005-explanation-before-compression.md)
+on one affected passage. During drafting, keep page limits out of wording
+decisions. Use the existing paragraph purpose for the reader's question and
+intent text for the step that answers it. When the author selects a reading
+version, record its exact reference and scope in the current rules for the
+next round. Preserve the frozen version.
+
+Later, compare the revised passage with both that reference and the current
+base. For example, suppose the author selected the base of round `r1` and
+you are now working in a later round. Run the command for the target you have.
+
+```sh
+python -m rka_writer --workspace "$PAPER_DIR" check --reading-round r1
+python -m rka_writer --workspace "$PAPER_DIR" check --candidate "$PAPER_DIR/shorter.tex" --reading-round r1
+python -m rka_writer --workspace "$PAPER_DIR" check --preview p2 --reading-round r1
+```
+
+The first command checks the current frozen base, the second a supplied
+file, the third a replayed preview. The [private comparison](v0-checks.md#compare-a-selected-reading-round)
+shows both sets of changes without updating the ledger. In particular, an
+empty `base_to_target` can accompany a nonempty `reading_to_target`.
+Locate the answer before the reader needs it. If it depends on a figure,
+inspect the actual edition. Include any loss or unassessed context in the
+review and disposition. [Try the fictional cases](evaluation/explanation-review.md)
+before using private material.
 
 ## One round
 

@@ -185,6 +185,95 @@ def test_bounded_claim_and_example_preserve_exact_literal_and_locator():
     assert "quantity_locator" in codes(check(source, rec))
 
 
+def test_shared_range_unit_binds_both_endpoints_and_preserves_their_order():
+    quantities = [
+        {"value": v, "unit": "ms", "locator": "Table A"} for v in ("2.5", "8.0")
+    ]
+    rec = record(intent("a", quantities=quantities))
+    for span in ("2.5 to 8.0 ms", "2.5 ms to 8.0 ms", "2.5–8.0 ms"):
+        assert not check(line("a", f"Latency ranged from {span}."), rec)["issues"]
+    for span in (
+        "8.0 to 2.5 ms",
+        "8.0 ms to 2.5 ms",
+        "8.0 ms–2.5 ms",
+        "2.5 to 8.1 ms",
+        "2.5 to 8.0 s",
+        "2.5 and 8.0 ms",
+        "2.5 to 8.0 ms/s",
+        "2.5 to 8.0 to 9 ms",
+    ):
+        assert "quantity_changed" in codes(
+            check(line("a", f"Latency ranged from {span}."), rec)
+        )
+    quantities.pop()
+    assert "number_unbound" in codes(
+        check(line("a", "Latency ranged from 2.5 to 8.0 ms."), rec)
+    )
+
+
+def test_range_pairing_respects_repeated_values_and_independent_measurements():
+    def times(*values):
+        return record(
+            intent(
+                "a",
+                quantities=[
+                    {"value": v, "unit": "ms", "locator": "Table A"} for v in values
+                ],
+            )
+        )
+
+    rec = times("2", "8", "3", "9")
+    valid = line("a", "The intervals were 2 to 8 ms and 3 ms to 9 ms.")
+    assert not check(valid, rec)["issues"]
+    for changed in (
+        "The intervals were 2 ms to 9 ms and 3 ms to 8 ms.",
+        "The intervals were 3 to 9 ms and 2 to 8 ms.",
+    ):
+        assert "quantity_changed" in codes(check(line("a", changed), rec))
+
+    # A separate observation may precede a range with the same first value.
+    repeated = times("2", "8", "2")
+    text = line("a", "The delay was 2 ms with a range of 2 to 8 ms.")
+    assert not check(text, repeated)["issues"]
+    reversed_range = line("a", "The delay was 2 ms with a range of 8 ms to 2 ms.")
+    assert "range_changed" in codes(check(reversed_range, repeated, baseline=text))
+    # One occurrence may not satisfy both an upper and a lower endpoint.
+    chain = line("a", "We report 2 ms to 8 ms to 9 ms and 8 ms.")
+    assert "quantity_changed" in codes(check(chain, times("2", "8", "8", "9")))
+
+
+def test_range_revisions_allow_unit_repetition_but_preserve_the_relation():
+    rec = record(
+        intent(
+            "a",
+            quantities=[
+                {"value": v, "unit": "ms", "locator": "Table A"} for v in ("2", "8")
+            ],
+        )
+    )
+    span = line("a", "Latency ranged from 2 to 8 ms.")
+    for same in ("Latency spanned 2–8 ms.", "Latency ranged from 2 ms to 8 ms."):
+        assert not check(line("a", same), rec, baseline=span)["issues"]
+    independent = line("a", "We recorded 2 ms and 8 ms.")
+    for old, new in ((span, independent), (independent, span)):
+        result = check(new, rec, baseline=old)
+        assert codes(result) == {"range_changed"}
+        assert result["impacted"] == ["a"]
+    reordered = line("a", "We recorded 8 ms and 2 ms.")
+    assert not check(reordered, rec, baseline=independent)["issues"]
+
+
+def test_shared_unit_still_checks_each_comparator_and_source():
+    low = {"value": "-1.5", "unit": "%", "locator": "A", "comparator": "about"}
+    high = {"value": "+4", "unit": "%", "locator": "B"}
+    rec = record(intent("a", quantities=[low, high]))
+    text = line("a", "Changes ranged from about -1.5 to +4%.")
+    assert not check(text, rec)["issues"]
+    assert "quantity_changed" in codes(check(text.replace("about ", ""), rec))
+    del high["locator"]
+    assert "quantity_locator" in codes(check(text, rec))
+
+
 def test_qualified_term_and_lock_cannot_move_to_a_different_intent():
     old = line("a", "Latency may vary.") + line("b", "Timing varies.")
     rec = record(
@@ -291,3 +380,115 @@ def test_invalid_dependency_arrays_are_not_treated_as_empty():
         check(line("a", "A sentence."), record(intent("a", quantities=None)))
     with pytest.raises(ValueError, match="Duplicate"):
         check(line("a", "A sentence."), record(intent("a"), intent("a")))
+
+
+def test_condition_capitalization_only_when_moved_to_the_opening():
+    claim = {"actor": "team", "object": "cards", "condition": "after the first visit"}
+    rec = record(intent("a", claim_ids=["count"]), claims={"count": claim})
+    start = line("a", "The team counted cards after the first visit.")
+    variant = line("a", "After the first visit, the team counted cards.")
+    report = check(variant, rec, baseline=start)
+    assert not report["issues"] and report["impacted"] == ["a"]
+    for text in (
+        variant.replace("visit,", "visits,"),
+        variant.replace("After", "In April, After"),
+        variant.replace("the first", "the First"),
+        variant.replace("cards", "Cards"),
+    ):
+        assert "claim_changed" in codes(check(text, rec, baseline=start))
+    rec["locked_spans"] = ["after the first visit"]
+    assert codes(check(variant, rec, baseline=start)) == {"locked_span"}
+    rec.pop("locked_spans")
+    rec["terms"] = {"phrase": {"label": "after the first visit"}}
+    rec["intents"][0]["term_lock_ids"] = ["phrase"]
+    assert codes(check(variant, rec, baseline=start)) == {"term_missing"}
+
+
+@pytest.mark.parametrize(
+    "prefix,suffix",
+    [
+        ("at least", "or more"),
+        ("at most", "or fewer"),
+        ("at most", "or less"),
+        ("exactly", "exactly"),
+    ],
+)
+def test_count_qualifier_on_either_side_of_the_number(prefix, suffix):
+    q = {
+        "value": "15",
+        "unit": "visits",
+        "locator": "Pilot, Table A",
+        "comparator": prefix,
+    }
+    rec = record(intent("a", quantities=[q]))
+    before = line("a", f"The team records {prefix} 15 visits.")
+    after = line("a", f"The team records 15 visits {suffix}.")
+    assert not check(after, rec, baseline=before)["issues"]
+    assert not check(before, rec, baseline=after)["issues"]
+    assert not check(line("a", f"{prefix.capitalize()} 15 visits were recorded."), rec)[
+        "issues"
+    ]
+    assert "quantity_changed" in codes(
+        check(line("a", f"We plan {prefix} 15 visits {suffix}."), rec)
+    )
+    assert "quantity_changed" in codes(
+        check(line("a", "The team records 15 visits."), rec, baseline=after)
+    )
+    del q["comparator"]
+    assert not check(after, rec)["issues"]
+    assert "quantity_changed" in codes(
+        check(line("a", "The team records 15 visits."), rec, baseline=after)
+    )
+    other = "or fewer" if suffix == "exactly" else "exactly"
+    assert "quantity_changed" in codes(
+        check(line("a", f"The team records 15 visits {other}."), rec, baseline=after)
+    )
+
+
+def test_review_prompt_for_swapped_roles_does_not_block_a_passive_paraphrase():
+    claim = {"actor": "instructor", "object": "student", "condition": "selected"}
+    rec = record(intent("a", claim_ids=["p"]), claims={"p": claim})
+    before = line("a", "The instructor selected the student.")
+    for text in (
+        "The student selected the instructor.",
+        "The student was selected by the instructor.",
+    ):
+        view = check(line("a", text), rec, baseline=before)
+        assert view["reader_text"] == text + "\n" and not view["issues"]
+        assert [x["code"] for x in view["review_prompts"]] == ["role_order"]
+    assert not check(
+        line("a", "The instructor selected the student yesterday."),
+        rec,
+        baseline=before,
+    ).get("review_prompts")
+
+
+def test_unlocked_work_status_gets_a_prompt_not_a_new_approval_rule():
+    rec = record(intent("a"))
+    before = line("a", "The team plans training for volunteer drivers.")
+    reported = line("a", "The team completed training for volunteer drivers.")
+    view = check(reported, rec, baseline=before)
+    assert not view["issues"] and view["reader_text"]
+    assert view["review_prompts"][0]["code"] == "work_status"
+    assert not check(before, rec, baseline=before).get("review_prompts")
+    rec["intents"][0]["force"] = "planned"
+    assert "planned_force" in codes(check(reported, rec, baseline=before))
+
+
+def test_context_link_preserves_a_dependency_without_imposing_a_wording_template():
+    rec = record(
+        intent("a", context_claim_ids=["week"]),
+        claims={
+            "week": {
+                "statement": "Count visits by district.",
+                "condition": "Pilot week.",
+            }
+        },
+    )
+    passage = line("a", "Which areas did the route reach?")
+    assert not check(passage, rec)["issues"]
+    later = deepcopy(rec)
+    later["claims"]["week"]["condition"] = "School year."
+    assert impact(rec, later) == ["a"]
+    del later["claims"]["week"]
+    assert "missing_dependency" in codes(check(passage, later))

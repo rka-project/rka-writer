@@ -35,11 +35,19 @@ VERSION = "rka.revision-handoff/1"
 
 def source_name(packet):
     record = read_json(packet / "record.json")
+    if record.get("plan") and "manuscript" in record and record["manuscript"] is None:
+        require(
+            not any((packet / name).exists() for name in ("main.tex", "main.md")),
+            "select the existing source or move it outside the planning packet",
+        )
+        return None
     name = record.get(
         "manuscript", "main.tex" if (packet / "main.tex").is_file() else "main.md"
     )
     require(
-        name.endswith((".tex", ".md")) and inside(packet, name).is_file(),
+        isinstance(name, str)
+        and name.endswith((".tex", ".md"))
+        and inside(packet, name).is_file(),
         "select a TeX or Markdown manuscript",
     )
     return name
@@ -62,8 +70,25 @@ class Workspace:
         require(not self.path.is_symlink(), "linked workspace")
 
     @classmethod
-    def create(cls, path, project_id, paper_id, core_project_id=None):
+    def create(
+        cls,
+        path,
+        project_id,
+        paper_id,
+        core_project_id=None,
+        *,
+        question=None,
+        audience="",
+    ):
         ws = cls(path)
+        require(
+            question is None or isinstance(question, str) and question.strip(),
+            "state a research question",
+        )
+        require(
+            not audience or question is not None,
+            "supply the question with the audience",
+        )
         base = {"project_id": identifier(project_id), "paper_id": identifier(paper_id)}
         if core_project_id is not None:
             base["core_project_id"] = identifier(core_project_id)
@@ -87,12 +112,25 @@ class Workspace:
             ws.path / "packet/record.json",
             dump(
                 {
-                    "paragraph_id": "p1",
-                    "purpose": "",
+                    **(
+                        {
+                            "manuscript": None,
+                            "plan": {
+                                "question": question,
+                                "audience": audience,
+                                "outline": [],
+                                "claim_sources": {},
+                            },
+                            "paragraphs": {},
+                        }
+                        if question is not None
+                        else {"paragraph_id": "p1", "purpose": ""}
+                    ),
                     "owner": "",
                     "style": "",
                     "claims": {},
                     "examples": {},
+                    "exhibits": {},
                     "locked_spans": [],
                     "terms": {},
                     "evidence": {},
@@ -119,9 +157,26 @@ class Workspace:
                 "workspace schema changed; review migration first",
             )
             state = read_json(self.path / "ledger.json")
+            if (
+                "research" in state
+                and inside(self.path, ".research-pending.json").exists()
+            ):
+                from .workbench.store import recover
+
+                state = recover(self, state)
             yield config, state
 
-    def freeze(self, packet, round_id, base_revision, *, previous=None):
+    def freeze(
+        self,
+        packet,
+        round_id,
+        base_revision,
+        *,
+        previous=None,
+        exhibit_review=None,
+        from_feedback=None,
+        expected_research_head=None,
+    ):
         packet = Path(packet).absolute()
         identifier(round_id)
         require(
@@ -134,12 +189,20 @@ class Workspace:
             "packet cannot contain the workspace",
         )
         with self._lock() as (config, state):
+            if expected_research_head is not None:
+                require(
+                    state["research"]["branches"]["main"]["head"]
+                    == expected_research_head,
+                    "Plan changed before the snapshot. Review the current main version.",
+                )
             current = (
                 state["rounds"][-1]["context"]["round_id"] if state["rounds"] else None
             )
             require(previous == current, "stale round head; supply the latest round ID")
             if state["rounds"]:
-                Session(self.path, config, state)
+                existing = Session(self.path, config, state)
+            else:
+                require(not from_feedback, "no prior round for feedback")
             deliveries = {
                 e["payload"]["delivery_id"]: e["payload"]["state"]
                 for e in state["events"]
@@ -155,17 +218,68 @@ class Workspace:
                 and rounds.resolve() != packet.resolve(),
                 "use a separate working packet",
             )
-            files = manifest(packet)
-            name = source_name(packet)
             require(
-                (packet / "record.json").stat().st_size <= 262144,
+                inside(packet, "record.json").stat().st_size <= 262144,
                 "record exceeds 256 KiB; prune obsolete detail",
             )
+            files = manifest(packet)
+            if expected_research_head is not None:
+                revision = state["research"]["versions"][expected_research_head]
+                require(
+                    files["record.json"] == revision["record"],
+                    "Main plan was edited outside Writer. Preserve the edits before proceeding.",
+                )
+                require(
+                    all(
+                        files.get(k) == v for k, v in revision.get("files", {}).items()
+                    ),
+                    "A linked file changed before the snapshot. Reopen Main and review the file.",
+                )
+            name = source_name(packet)
+            record = read_json(packet / "record.json")
             rules = inside(self.path, "CURRENT.md").read_bytes()
             require(
                 rules.strip() and len(rules) <= 8192,
                 "rewrite current rules within 8 KiB",
             )
+            if "plan" in record:
+                from .graph import project
+
+                project(record, files, packet=packet)
+            visual = []
+            if current:
+                from .graph import exhibit_changes
+                from .workflow import affected_since
+
+                old = inside(rounds, current)
+                visual = exhibit_changes(
+                    read_json(old / "packet/record.json"),
+                    read_json(old / "manifest.json"),
+                    record,
+                    files,
+                    context=existing.context,
+                    packets=(old / "packet", packet),
+                )
+                affected = affected_since(
+                    old, state["rounds"][-1], packet, rules, name, visual=visual
+                )
+                require(files == manifest(packet), "packet moved during impact review")
+            if visual:
+                require(
+                    isinstance(exhibit_review, dict)
+                    and set(exhibit_review) == {"actor", "reason", "confirmations"}
+                    and all(
+                        isinstance(exhibit_review[k], str) and exhibit_review[k].strip()
+                        for k in ("actor", "reason")
+                    )
+                    and exhibit_review["confirmations"]
+                    == {item["id"]: item["confirmation"] for item in visual},
+                    "protected exhibit changed. Inspect impact and supply a separate exact exhibit review.",
+                )
+            else:
+                require(
+                    exhibit_review is None, "no protected exhibit change to confirm"
+                )
             context = {
                 **config,
                 "round_id": round_id,
@@ -178,6 +292,24 @@ class Workspace:
                 "manuscript": name,
                 "rules": sha(rules),
             }
+            if visual:
+                meta["exhibit_review"] = exhibit_review
+            if current and state.get("technical_decisions"):
+                from .graph import delta
+
+                changed = delta(
+                    read_json(old / "packet/record.json"),
+                    read_json(old / "manifest.json"),
+                    record,
+                    files,
+                )
+                meta["changed_plan_refs"] = changed["changed"] + changed["downstream"]
+            if from_feedback:
+                from .plan import trace_changes
+
+                meta["plan_edits"] = trace_changes(
+                    existing, from_feedback, record, files
+                )
             dest = inside(rounds, round_id)
             require(
                 all(r["context"]["round_id"] != round_id for r in state["rounds"]),
@@ -207,22 +339,15 @@ class Workspace:
                     atomic(folder / "round.json", dump(meta))
                     atomic(folder / "CURRENT.md", rules)
                     folder.rename(dest)
-            if current:
-                from .workflow import affected_since
-
-                old = inside(rounds, current)
-                affected = affected_since(
-                    old, state["rounds"][-1], dest / "packet", rules, name
+            if current and affected:
+                state["debt"].append(
+                    {
+                        "round_id": current,
+                        "reason": "Changed inputs require author reconciliation",
+                        "intents": affected,
+                        "detected_in": round_id,
+                    }
                 )
-                if affected:
-                    state["debt"].append(
-                        {
-                            "round_id": current,
-                            "reason": "Changed inputs require author reconciliation",
-                            "intents": affected,
-                            "detected_in": round_id,
-                        }
-                    )
             state["rounds"].append(meta)
             atomic(self.path / "ledger.json", dump(state))
             return context
@@ -246,6 +371,7 @@ class Session:
         self.events = state["events"]
         self.by_id = {}
         rounds = {r["context"]["round_id"]: r["context"] for r in state["rounds"]}
+        require(len(rounds) == len(state["rounds"]), "duplicate frozen round ID")
         for ctx in rounds.values():
             require(
                 {
@@ -266,15 +392,28 @@ class Session:
             self.by_id[e["id"]] = e
         self.check_frozen()
 
-    def check_frozen(self):
-        path = inside(self.root, "manifest.json")
+    def frozen(self, round_id):
+        """Verify the selected ledger snapshot, independent of its old working path."""
+        identifier(round_id)
+        meta = next(
+            (r for r in self.state["rounds"] if r["context"]["round_id"] == round_id),
+            None,
+        )
+        require(meta is not None, "unknown frozen round")
+        root = inside(self.workspace, "rounds/" + round_id)
+        path = inside(root, "manifest.json")
         require(
-            read_json(self.root / "round.json") == self.meta
-            and sha(path.read_bytes()) == self.context["manifest_sha256"]
-            and read_json(path) == manifest(self.root / "packet")
-            and sha(inside(self.root, "CURRENT.md").read_bytes()) == self.meta["rules"],
+            read_json(root / "round.json") == meta
+            and sha(path.read_bytes()) == meta["context"]["manifest_sha256"]
+            and read_json(path) == manifest(root / "packet")
+            and sha(inside(root, "CURRENT.md").read_bytes()) == meta["rules"]
+            and source_name(root / "packet") == meta["manuscript"],
             "frozen packet changed; preserve edits and reconcile",
         )
+        return root, meta
+
+    def check_frozen(self):
+        self.frozen(self.context["round_id"])
 
     def current(self):
         self.check_frozen()
@@ -346,6 +485,14 @@ class Session:
 
     def append(self, event):
         validate_event(event)
+        require(
+            all(
+                d["id"] != event["id"]
+                for group in ("technical_decisions", "wording_decisions")
+                for d in self.state.get(group, [])
+            ),
+            "technical decision ID collision",
+        )
         old = self.by_id.get(event["id"])
         if old:
             require(dump(old) == dump(event), "event ID collision")

@@ -1,0 +1,172 @@
+{
+  "example_only": true,
+  "manuscript": null,
+  "style": "Start with the reader's choice and explain the one distinction it turns on.",
+  "owner": "Example author",
+  "plan": {
+    "question": "Which library plan reaches more of the city?",
+    "audience": "City planners choosing between two mobile library routes.",
+    "outline": [
+      {
+        "id": "choice",
+        "title": "The planning decision",
+        "purpose": "Show why the two rankings can disagree.",
+        "paragraphs": [
+          "metric",
+          "comparison"
+        ]
+      },
+      {
+        "id": "method",
+        "title": "A check on the records",
+        "purpose": "Explain how the service counts were assembled.",
+        "paragraphs": [
+          "records"
+        ]
+      }
+    ],
+    "claim_sources": {
+      "rank": [
+        "districts"
+      ],
+      "audit": [
+        "visits"
+      ]
+    }
+  },
+  "evidence": {
+    "districts": {
+      "source_id": "jrn_demo_districts",
+      "locator": "Pilot table, rows A and B",
+      "scope": "Two fictional routes, one week.",
+      "path": "districts.md",
+      "revision": "demo-1",
+      "role": "illustrative evidence",
+      "label": "Route counts during the pilot week"
+    },
+    "visits": {
+      "source_id": "jrn_demo_visits",
+      "locator": "Log protocol, step B",
+      "scope": "The visit log only.",
+      "path": "visits.md",
+      "revision": "demo-1",
+      "role": "procedure",
+      "label": "How the team checks visit logs"
+    }
+  },
+  "claims": {
+    "rank": {
+      "statement": "One route can serve more districts and fewer people.",
+      "actor": "Route A",
+      "condition": "in the pilot",
+      "object": "districts",
+      "warrant": "Each district counts once, even when the routes serve different numbers of people per district."
+    },
+    "audit": {
+      "statement": "The team checks repeat entries before counting visits.",
+      "actor": "The team",
+      "condition": "before counting visits",
+      "object": "repeat entries",
+      "warrant": "The visit log may repeat a stop."
+    }
+  },
+  "terms": {
+    "reach": {
+      "label": "reach",
+      "variants": ["Reach"],
+      "definition": "share of districts served",
+      "forbidden": [
+        "radius"
+      ]
+    }
+  },
+  "exhibits": {
+    "routes": {
+      "kind": "figure",
+      "label": "Route comparison",
+      "path": "routes.svg",
+      "locator": "Figure A, both rows",
+      "protected": true,
+      "preserve": "Keep A above B, with one aligned column per district."
+    }
+  },
+  "paragraphs": {
+    "metric": {
+      "purpose": "Identify what the city counts.",
+      "reader_question": "Does a larger audience mean wider geographic reach?",
+      "takeaway": "Each district counts once.",
+      "claim_ids": [
+        "rank"
+      ]
+    },
+    "comparison": {
+      "purpose": "Explain the reversal.",
+      "reader_question": "Why can a route that serves fewer people rank higher?",
+      "takeaway": "The two rankings answer different questions.",
+      "claim_ids": [
+        "rank"
+      ],
+      "requires_paragraphs": [
+        "metric"
+      ]
+    },
+    "records": {
+      "purpose": "Show how visits are counted.",
+      "reader_question": "Could a repeated log entry inflate the count?",
+      "takeaway": "The team checks for repeat entries.",
+      "claim_ids": [
+        "audit"
+      ]
+    }
+  },
+  "intents": [
+    {
+      "intent_id": "define",
+      "version": 1,
+      "paragraph_id": "metric",
+      "text": "Introduce reach with its denominator before comparing routes.",
+      "term_lock_ids": [
+        "reach"
+      ],
+      "evidence_use_ids": [
+        "districts"
+      ]
+    },
+    {
+      "intent_id": "compare",
+      "version": 1,
+      "paragraph_id": "comparison",
+      "text": "Contrast district coverage with the number of people served.",
+      "requires_intents": [
+        "define@1"
+      ],
+      "evidence_use_ids": [
+        "districts"
+      ],
+      "exhibit_ids": [
+        "routes"
+      ]
+    },
+    {
+      "intent_id": "explain",
+      "version": 1,
+      "paragraph_id": "comparison",
+      "text": "Explain why district counts and headcounts can rank the routes differently.",
+      "requires_intents": [
+        "compare@1"
+      ],
+      "evidence_use_ids": [
+        "districts"
+      ]
+    },
+    {
+      "intent_id": "deduplicate",
+      "version": 1,
+      "paragraph_id": "records",
+      "text": "Describe the check for repeated stops.",
+      "evidence_use_ids": [
+        "visits"
+      ]
+    }
+  ]
+}

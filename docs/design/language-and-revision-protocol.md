@@ -1,16 +1,17 @@
 # Language and Revision Protocol
 
-- Status: Proposed operational detail under ADR 0008 and RFCs 0001–0003
+- Status: Proposed operational detail under ADRs 0008 and 0009
 - Date: 2026-09-14
 - Review-pattern refinement: 2026-10-18 (Humanizer source review; no runtime qualification)
+- Revision proposal: 2026-12-23, [RFC 0005](../rfcs/0005-explanation-before-compression.md)
 - Parent: [Writer framework](writer-framework-synthesis.md)
 - Evidence basis: [observation ledger](../research/2026-09-14-writing-workflow-observations.md)
 
-These are logical task contracts to test in W0/W1, not installed skills,
-production schemas or permission for broad prose generation. Keep reusable
-review guidance separate from manuscript mutation and from the frozen Writer
-0.2 skill. A future skill routes to these contracts; it cannot enforce access
-control, grant approval or replace coordinator validation by prompt alone.
+In V0, an editor can try the revision steps manually on one passage. The
+authoring runtime and UI remain deferred. Keep reusable review guidance
+separate from manuscript changes and from the frozen Writer 0.2 skill.
+A future skill can route tasks to these contracts. Prompts alone cannot
+enforce access control, grant approval or replace coordinator validation.
 
 ## 1. Term proposal before term lock
 
@@ -56,6 +57,51 @@ Different terms can validly name different concepts. The same string can have
 different senses. Exact term lint is a structural check; concept identity and
 appropriate context require review. Do not globally replace aliases by regex.
 
+### Term Locks across revisions
+
+A lock belongs to a concept in a stated scope. Keep its definition, chosen
+label, allowed forms and their contexts together. An author might introduce
+“district reach (reach)” once and use “reach” thereafter. The long form may
+need introducing again in a standalone summary. Quoted text, software fields
+and names from cited work can retain their original spelling.
+
+1. **Before editing**, identify the current source, the applicable lock
+   version and the distinction that matters to the reader. Start with the
+   author's latest wording. Inspect relevant definitions and prior decisions.
+2. **After each edit**, compare the candidate with the base. Read new and
+   moved text even where no lock is linked. Look for a second name for a
+   known concept, a familiar name used with a different definition, or a
+   short form whose introduction disappeared. Check the unit, actor and
+   role in the argument before deciding that two expressions are equivalent.
+3. **Before handing off a revision**, follow affected concepts across prose,
+   captions, table headers and cells, figure labels, legends and callouts.
+   Inspect the rendered edition when placement matters. Include unchanged
+   occurrences that could now disagree with an edited definition. Identify
+   the material actually checked and any unavailable sources or renderings.
+4. **On the next round**, carry forward the author's decision and its scope.
+   Check for reintroduced aliases against the active lock even if they were
+   already present in the latest base. A change to the lock itself calls for
+   impact review of its uses. Keep older versions and newer human edits intact.
+
+| What the editor finds | Response |
+|---|---|
+| A new label appears to name the same thing | Show both uses in context. Propose the approved label locally if equivalence is clear. Ask the author before adding a permitted variant. |
+| An approved abbreviation or a useful gloss explains the term | Keep it where its conditions hold. A definition can be longer than the label. |
+| Two names refer to different objects, stages or units | Preserve the distinction. Explain the relationship where readers first need it. |
+| The label survives but the unit or scope changes | Reopen the affected claim, evidence or definition. A wording substitution cannot settle the change. |
+| The referent is unclear or a relevant asset is missing | Name the uncertainty and hold the affected judgment. Continue unrelated work. |
+
+Group findings about one concept for the author. In the existing review,
+show the lock, the competing wording and locations, the proposed local
+change or reason to keep both, and unchecked material. A review of a figure
+does not grant permission to redraw it. A choice for one passage does not
+silently add a paper-wide alias. Keep edits within their authorized targets.
+
+In V0, use the existing term record and intent links for literal checks.
+Keep contextual exceptions and the first-use decision in the current rules
+or intent description. The editor performs the broader comparison manually.
+See the [worked example](../evaluation/explanation-review.md#when-the-locked-word-survives).
+
 ## 2. Grounded expression audit, not AI detection
 
 ### Inputs and allowed outputs
@@ -95,6 +141,44 @@ empirical fact disappears. Signposting, definitions and logical connections
 can be valuable without reporting new results. Sentence-length and vocabulary-
 diversity statistics are observations, not universal quality targets.
 
+### Apply the deletion test across drafts
+
+First complete a reading version for the intended audience. When the author
+later asks to fit a limit, find where each affected reader question is
+answered in the candidate. Compare with both the previous version and the
+author's reading version. A change elsewhere can remove the last explanation
+even when this paragraph is untouched. Review a whole optional example or
+branch before trimming a necessary step from every paragraph.
+
+Keep a precise parenthetical restatement (i.e., a definition or equivalent
+formulation) or a useful illustration (e.g., a concrete input and its
+outcome) when it does work the reader needs. A shorter sentence, a nearby
+figure or a well-placed reminder can do the same work. Check whether the
+reader encounters it in time. Distinguish a missing explanation from an
+unapproved change in what the explanation asserts.
+
+### Reuse a running example
+
+Explain the setup in full where the reader first needs it. When the same
+example returns, retain the smallest reminder that identifies the setup,
+then name the changed assumption and show what follows. For example, a
+study might first compare plans by the share of districts served and later
+ask whether the ranking survives a change in district boundaries. The
+second passage can reuse the definition. It still needs to explain which
+boundaries changed and why that could affect the ranking.
+
+Before removing either explanation, locate the surviving one in the
+reader's edition. An abstract or stand-alone summary may need its own
+definition. A different population, denominator, time window or source of
+evidence warrants review even if the label stays the same. If a proposed
+cut drops a research commitment, check dependent tasks, evaluation criteria
+and claims with the author. Recheck older suggestions against the latest
+text so a second editor does not repeat a cut already made elsewhere.
+
+The [V0 reading comparison](../v0-checks.md#compare-a-selected-reading-round)
+can show changed passages and nearby context. It cannot determine whether
+a repeated example still serves a purpose.
+
 ### Source-informed review patterns
 
 The [Humanizer assessment](../research/2026-10-18-humanizer-review.md) supplies
@@ -122,8 +206,10 @@ authors or passages by an "AI score" or require a minimum number of findings.
 
 Do not import word bans, punctuation bans, sentence-length quotas or automatic
 paragraph restructuring. Read-only context can include neighboring paragraphs;
-editing remains limited to the selected admitted intent. If a split, merge or
-different paragraph function is needed, reopen the discourse plan and mapping.
+editing remains limited to the selected admitted intent. Record every split
+or merge and audit it independently. Reopen the relevant decision for changed
+meaning or paragraph function. [ADR 0009 D2](../adr/0009-revision-first.md)
+allows equivalent remaps without a separate researcher decision.
 An author's sample can inform a scoped preference, but cannot override facts,
 Term Locks, quantitative relations or required disclosures. See RFC 0003 for
 separate consent to generalize a local choice.
@@ -142,6 +228,32 @@ separate consent to generalize a local choice.
 An upstream issue may affect multiple intents. Review its plan/impact as a
 bundle, then regenerate only explicitly selected admitted intents one at a time.
 Read-only whole-paper inspection remains a separate, explicitly scoped route.
+
+### Choose the smallest sufficient repair
+
+Before a preview, identify the reader's question, the exact current passage
+or artifact, the permitted change and the choices to preserve. For example,
+“Explain what the shaded region means. Keep the axes, panel order and legend
+colors.” If the current version already answers the question, point to the
+answer and offer `no_change`.
+
+| Difficulty | First repair to consider | When to widen the discussion |
+|---|---|---|
+| A reader cannot identify who acted or what was measured | State the approved actor, action or measurement at first use. Give an example if needed. | An unstated assumption or an unsupported capability needs a research decision. |
+| Two sentences leave a step implicit | Restore the link within the admitted intent. Keep the paragraph's purpose and sequence. | If the argument still depends on information introduced too late, show the affected intents and propose a change in order. |
+| A figure uses an unexplained symbol | Clarify the caption or nearby prose. If label edits are in scope, preview the exact label. | If the graphic itself encodes the wrong relation, flag the conflict and propose a separate correction for author review. |
+| A heading starts on a new page despite room for text | Check for a forced break and inspect the resulting pages in a separate layout preview. | If reflow separates an explanation from its figure, revisit placement before considering cuts. |
+
+A useful fix may add a full explanation. Even a one-word edit can change a claim. If an adequate repair
+would change an agreed structure or exceed the authorized target, show why
+the local fix falls short and seek a decision on the expanded scope.
+
+Compare the actual diff with the permitted targets. For an affected figure,
+compare the relevant rendered views with the agreed version, including labels,
+order, visual grouping and references in the surrounding text. Distinguish
+incidental page reflow from source edits. An unchanged asset can still be
+cropped or separated from its explanation. If the rendering is unavailable,
+report that gap. Figure and layout work stays outside the V0 text preview.
 
 ## 4. Calibrate author preferences without hidden learning
 
@@ -180,8 +292,10 @@ Record each axis independently; `unknown` requires review:
 | Expressed proposition | Preserved / restored omitted approved qualifier / narrowed / broadened / unknown |
 | Evidence and citations | Selected uses unchanged / locator changed / support re-reviewed |
 | Quantitative meaning | Value, metric, unit, denominator, comparator, condition, uncertainty |
-| Concept and terminology | Concept unchanged / alias canonicalized / definition or distinction changed |
+| Concept and terminology | Lock version, new or returning labels and their locations, meaning changes, scoped exceptions and unchecked uses |
 | Discourse and mapping | Function/order preserved or revised; anchors remapped |
+| Revision scope and continuity | Authorized targets, actual changes, retained author edits and visual relationships, any unintended differences or unchecked areas |
+| Explanation for the intended reader | Which inference depends on it, where the answer survives in this edition, what is missing or unassessed, and any actual reader observation |
 | Style and authorization | Local choice only / separately approved profile rule; exact approvals used |
 
 Example from report slide 62: restoring a previously approved condition can
@@ -210,6 +324,9 @@ review must be evaluated separately against these cases and legitimate controls.
 
 Before a patch, name the defect and what would demonstrate its resolution.
 Afterward, check that condition and protected meaning. Permit pass/no change.
+Exclude unrelated changes from the candidate and preserve newer human edits.
+For recurring feedback, check the last disposition and the visible edition
+first. A reader who still cannot explain a step provides a reason to revisit it.
 Repeated failure triggers a question about evidence, warrant, reader path or
 concept, not a command to "polish again". Do not impose a universal revision
 count, metadiscourse quota or preferred vocabulary distribution.
@@ -220,3 +337,4 @@ it. Preserve the reason and affected dependencies; do not penalize a justified
 pivot as instability. Optional style dissatisfaction can remain non-blocking.
 
 Validate the protocol with [paired positive/negative cases](../evaluation/w0-language-and-convergence-cases.md).
+For a shortening request, include the [multi-round comparison and controls](../evaluation/explanation-review.md).

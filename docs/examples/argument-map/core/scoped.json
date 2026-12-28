@@ -1,0 +1,66 @@
+{
+  "staleness": "green",
+  "stale_reason": null,
+  "staleness_reviewed_at": null,
+  "staleness_verdict": null,
+  "staleness_resolution": null,
+  "staleness_resolution_journal_id": null,
+  "staleness_resolved_by": null,
+  "currentness": {
+    "is_current": true,
+    "state": "current",
+    "reasons": [],
+    "warnings": []
+  },
+  "id": "clm_demo_comparison",
+  "source_entry_id": "jrn_demo_districts",
+  "claim_type": "observation",
+  "content": "In this pilot, the route serving more districts served fewer people.",
+  "confidence": 0.5,
+  "verified": true,
+  "evidence_status": "supported",
+  "contradicted": false,
+  "stale": false,
+  "source_offset_start": null,
+  "source_offset_end": null,
+  "scope_revision": 1,
+  "scope_readiness": "ready",
+  "scope_contract": {
+    "id": "csc_demo_boundary",
+    "claim_id": "clm_demo_comparison",
+    "project_id": "prj_demo_library",
+    "revision": 1,
+    "claim_content_hash": "a8d5e327a4499be8dd98e321fc4fc8dadedade154c8c98bdf0b3368a02e29b3f",
+    "conditions": [
+      {
+        "kind": "time_window",
+        "key": "season",
+        "operator": "equals",
+        "value": "pilot week",
+        "unit": null,
+        "note": null
+      }
+    ],
+    "uncertainty": "low",
+    "uncertainty_note": null,
+    "extension_policy": "exact_only",
+    "allowed_extensions": [],
+    "prohibited_extensions": [
+      "No claim about demand outside the pilot."
+    ],
+    "falsifier_status": "applicable",
+    "falsifier": "The underlying counts disagree.",
+    "falsifier_rationale": null,
+    "disconfirming_claim_ids": [],
+    "review_status": "reviewed",
+    "created_by": "brain",
+    "reason": "One week of counts.",
+    "source_candidate_id": null,
+    "supersedes_scope_id": null,
+    "created_at": "2026-01-06T12:00:00Z"
+  },
+  "scope_findings": [],
+  "project_id": "prj_demo_library",
+  "created_at": "2026-01-06T12:00:00Z",
+  "updated_at": "2026-01-06T12:00:00Z"
+}

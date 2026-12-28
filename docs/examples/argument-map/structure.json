@@ -1,0 +1,7 @@
+{
+  "request_id": "move-explanation", "owner": "Example author",
+  "category": "B", "topic": "order", "event": "opened",
+  "summary": "Should the district comparison come before the local definition?",
+  "reason": "A reader found the opening slow.",
+  "sources": [{"channel":"comment","locator":"Fictional draft, margin B"}]
+}

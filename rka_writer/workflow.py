@@ -14,7 +14,7 @@ from .io_utils import (
     require,
     sha,
 )
-from .workspace import request_heads
+from .workspace import request_heads, source_name
 
 
 def key(item):
@@ -26,11 +26,16 @@ def intent(item):
 
 
 def inputs(s):
-    packet = s.root / "packet"
-    name = s.meta["manuscript"]
+    return _inputs(s.root, s.meta)
+
+
+def _inputs(root, meta):
+    packet = root / "packet"
+    name = meta["manuscript"]
+    require(name is not None, "planning round has no prose. Use map or brief.")
     return (
         name,
-        (packet / name).read_bytes().decode(),
+        inside(packet, name).read_bytes().decode(),
         read_json(packet / "record.json"),
     )
 
@@ -47,22 +52,54 @@ def base_record(record):
     return dict(record, intents=items, remaps=[])
 
 
-def check(s, candidate=None):
+def check(s, candidate=None, *, reading_round=None):
+    if reading_round is not None:
+        s.current()
     name, base, record = inputs(s)
     if candidate is None:
-        return check_document(base, base_record(record), filename=name)
-    return check_document(
-        Path(candidate).read_bytes().decode(),
-        record,
-        filename=name,
-        baseline=base,
-        remaps=record.get("remaps", []),
-    )
+        target = base
+        result = check_document(base, base_record(record), filename=name)
+    else:
+        target = Path(candidate).read_bytes().decode()
+        result = check_document(target, record, filename=name, baseline=base)
+    result["source_sha256"] = sha(target.encode())
+    if reading_round is not None:
+        from .reading import comparison
+
+        root, meta = s.frozen(reading_round)
+        require(
+            meta["manuscript"] == name, "reading round covers a different manuscript"
+        )
+        _, reading, old_record = _inputs(root, meta)
+        result["reading_comparison"] = comparison(
+            (root, meta, reading, base_record(old_record)),
+            (s.root, s.meta, base, base_record(record)),
+            target,
+            result,
+        )
+        # A workspace lock serializes Writer, not edits from another application.
+        s.frozen(reading_round)
+        s.current()
+    return result
+
+
+def _file_dependents(record, changed):
+    """Which original intent bindings referenced a changed packet file?"""
+    for item in record["intents"]:
+        for field, collection, default in (
+            ("evidence_use_ids", "evidence", "basis.md"),
+            ("exhibit_ids", "exhibits", None),
+        ):
+            for ref in item.get(field, []):
+                path = record.get(collection, {}).get(ref, {}).get("path", default)
+                if path and path in changed:
+                    yield item["intent_id"]
 
 
 def changes(s):
     """Surface manual and upstream changes. Never write an inferred approval."""
-    name, base, record = inputs(s)
+    from .graph import exhibit_changes, placement_effects
+
     source = Path(s.meta["source"])
     before = read_json(s.root / "manifest.json")
     after = manifest(source)
@@ -73,20 +110,66 @@ def changes(s):
         sha(inside(s.workspace, "CURRENT.md").read_bytes()) != s.meta["rules"]
     )
     latest = read_json(source / "record.json")
+    name = s.meta["manuscript"]
+    record = read_json(s.root / "packet/record.json")
+    visual = exhibit_changes(
+        record,
+        before,
+        latest,
+        after,
+        context=s.context,
+        packets=(s.root / "packet", source),
+    )
+    placement = placement_effects(record, before, visual)
+    selected = source_name(source)
+    if name is None or selected != name:
+        from .graph import delta
+
+        report = delta(record, before, latest, after)
+        impacted = sorted(set(report["impacted_intents"]) | placement)
+        report["impacted_intents"] = impacted
+        report["unaffected_intents"] = sorted(
+            set(report["unaffected_intents"]) - placement
+        )
+        if rules_changed or selected != name:
+            impacted = ["*"]
+        return {
+            "files": changed,
+            "protected_changes": visual,
+            "manual_edits": [],
+            "rules_changed": rules_changed,
+            "impacted": impacted,
+            "issues": [],
+            "plan": report,
+            "needs_reconciliation": bool(changed or rules_changed),
+        }
+    name, base, record = inputs(s)
     result = check_document(
         inside(source, name).read_bytes().decode(),
         latest if name in changed else base_record(latest),
         filename=name,
         baseline=base,
     )
-    affected = set(result["impacted"]) | set(impact(record, latest))
-    for item in record["intents"]:
-        for use in item.get("evidence_use_ids", []):
-            if (
-                record.get("evidence", {}).get(use, {}).get("path", "basis.md")
-                in changed
-            ):
-                affected.add(item["intent_id"])
+    affected = set(result["impacted"]) | set(impact(record, latest)) | placement
+    planning = {}
+    if "plan" in record or "plan" in latest:
+        from .graph import delta
+
+        planning = delta(
+            record,
+            before,
+            latest,
+            after,
+            edited=result["impacted"] if name in changed else (),
+        )
+        affected.update(planning["impacted_intents"])
+        planning["impacted_intents"] = sorted(
+            set(planning["impacted_intents"]) | placement
+        )
+        planning["unaffected_intents"] = sorted(
+            set(planning["unaffected_intents"]) - placement
+        )
+    affected.update(_file_dependents(record, set(changed)))
     if rules_changed or any(i["intent_id"] is None for i in result["issues"]):
         affected.update(i["intent_id"] for i in record["intents"])
     # Return a proposed alignment for the author, including unmatched
@@ -110,8 +193,15 @@ def changes(s):
                 }
             )
     return {
+        **({"plan": planning} if planning else {}),
+        "protected_changes": visual,
         "files": changed,
         "manual_edits": alignments,
+        **(
+            {"review_prompts": result["review_prompts"]}
+            if result.get("review_prompts")
+            else {}
+        ),
         "rules_changed": rules_changed,
         "impacted": sorted(affected),
         "issues": result["issues"],
@@ -119,7 +209,7 @@ def changes(s):
     }
 
 
-def affected_since(old, meta, packet, rules, name):
+def affected_since(old, meta, packet, rules, name, *, visual=None):
     """Carry unresolved human edits and upstream changes across a freeze."""
     prior = read_json(old / "manifest.json")
     require(
@@ -134,7 +224,31 @@ def affected_since(old, meta, packet, rules, name):
         return []
     before = read_json(old / "packet/record.json")
     after = read_json(packet / "record.json")
+    from .graph import exhibit_changes, placement_effects
+
+    if visual is None:
+        visual = exhibit_changes(
+            before,
+            prior,
+            after,
+            current,
+            context=meta["context"],
+            packets=(old / "packet", packet),
+        )
+    placement = placement_effects(before, prior, visual)
+    if "plan" in before or "plan" in after:
+        from .graph import delta
+
+        projected = delta(before, prior, after, current)["impacted_intents"]
+        if name is None:
+            # A newly conceived intent has no previous wording to reconcile.
+            known = {i["intent_id"] for i in before["intents"]}
+            return sorted((set(projected) | placement) & known)
+    else:
+        projected = []
     affected = set(impact(before, after))
+    affected.update(placement)
+    affected.update(projected)
     if prior[name] != current[name]:
         result = check_document(
             (packet / name).read_bytes().decode(),
@@ -145,11 +259,13 @@ def affected_since(old, meta, packet, rules, name):
         if result["issues"] and any(i["intent_id"] is None for i in result["issues"]):
             return ["*"]
         affected.update(result["impacted"])
-    for item in before["intents"]:
-        for use in item.get("evidence_use_ids", []):
-            path = before["evidence"][use].get("path", "basis.md")
-            if prior.get(path) != current.get(path):
-                affected.add(item["intent_id"])
+        if "plan" in before or "plan" in after:
+            report = delta(before, prior, after, current, edited=result["impacted"])
+            affected.update(report["impacted_intents"])
+    changed = {
+        p for p in prior.keys() | current.keys() if prior.get(p) != current.get(p)
+    }
+    affected.update(_file_dependents(before, changed))
     return sorted(affected)
 
 
@@ -353,6 +469,8 @@ def _admit_scope(s, selected, remaps):
 
 
 def admission(s, event_id, requests, selected, exclusions=None):
+    from .plan import check_edit_scope
+
     s.current()
     active_requests(s, requests, editing=True)
     _check_conflicts(s, requests, exclusions or {})
@@ -375,6 +493,7 @@ def admission(s, event_id, requests, selected, exclusions=None):
         "reconcile affected debt before admission",
     )
     remaps = record.get("remaps", [])
+    technical = check_edit_scope(s, record, selected, requests)
     bindings = _admit_scope(s, selected, remaps)
     payload = {
         "record": {
@@ -395,6 +514,8 @@ def admission(s, event_id, requests, selected, exclusions=None):
         "one admitted edit bundle per round",
     )
     artifact(s.root, f"scope/{identifier(event_id)}.json", dump(exclusions or {}))
+    if technical is not None:
+        artifact(s.root, f"bindings/{event_id}.json", dump(technical))
     return s.emit("admission", event_id, requests, payload)
 
 
@@ -412,6 +533,8 @@ def check_delivery_scope(s, preview_id):
 
 
 def _check_bindings(s, admitted):
+    from .plan import check_edit_scope
+
     _check_conflicts(
         s,
         admitted["parents"],
@@ -420,6 +543,12 @@ def _check_bindings(s, admitted):
     payload = admitted["payload"]
     record = evidence(s, payload["record"])
     selected = [b["intent"]["intent_id"] for b in payload["bindings"]]
+    technical = check_edit_scope(s, record, selected, admitted["parents"])
+    if technical is not None:
+        require(
+            technical == read_json(inside(s.root, f"bindings/{admitted['id']}.json")),
+            "technical decision changed. Review the new scope before editing.",
+        )
     affected = (
         set(selected)
         | {"*"}
@@ -553,7 +682,7 @@ def preview(s, event_id, admission_id, plan, suite):
     return s.emit("preview", event_id, [admission_id], payload)
 
 
-def inspect_candidate(s, preview_id, suite):
+def inspect_candidate(s, preview_id, suite, *, reading_round=None):
     from .adapters import verify_preview
 
     event = here(s, preview_id, "preview")
@@ -561,7 +690,12 @@ def inspect_candidate(s, preview_id, suite):
     _revalidate(s, admitted)
     verify_preview(s.root, admitted, event, suite)
     candidate = inside(s.root, "preview/candidate/" + s.meta["manuscript"])
-    result = check(s, candidate)
+    result = check(s, candidate, reading_round=reading_round)
+    files = evidence(s, event["payload"]["candidate_manifest"])
+    require(
+        result["source_sha256"] == files[s.meta["manuscript"]],
+        "candidate changed during comparison",
+    )
     report = evidence(s, event["payload"]["raw_checks"])
     result["raw_blocking"] = report["blocking"]
     result["candidate_sha256"] = event["payload"]["candidate_manifest"]["sha256"]
@@ -845,17 +979,24 @@ def reconcile(s, actor, reason, ids):
         actor.strip() and reason.strip(),
         "name the author and reason for reconciliation",
     )
-    require(not check(s)["issues"], "reconcile intent comments and meaning first")
+    if s.meta["manuscript"] is not None:
+        require(not check(s)["issues"], "reconcile intent comments and meaning first")
+    chosen = set(ids)
+    require(chosen and len(ids) == len(chosen), "select distinct affected intents")
     debts = [
         d
         for d in s.state["debt"]
-        if not d.get("cleared_in") and set(d["intents"]) <= set(ids)
+        if not d.get("cleared_in") and chosen.intersection(d["intents"])
     ]
     require(
         debts and all(d["round_id"] != s.context["round_id"] for d in debts),
         "freeze a new, reconciled round and name the affected intents",
     )
     for debt in debts:
+        remaining = sorted(set(debt["intents"]) - chosen)
+        if remaining:
+            s.state["debt"].append({**debt, "intents": remaining})
+            debt["intents"] = sorted(chosen.intersection(debt["intents"]))
         debt.update(
             cleared_in=s.context["round_id"], actor=actor, reason_resolved=reason
         )
